@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigation_register_title">Crear cuenta</string>
+    <string name="navigation_pending_description">Esta pantalla se implementará en la fase de autenticación.</string>
+    <string name="navigation_back">Volver</string>
+</resources>

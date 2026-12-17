@@ -7,7 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.sportmate.android.core.theme.SportMateTheme
-import com.sportmate.android.ui.welcome.WelcomeScreen
+import com.sportmate.android.ui.navigation.SportMateNavigation
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             SportMateTheme {
-                WelcomeScreen()
+                SportMateNavigation()
             }
         }
     }

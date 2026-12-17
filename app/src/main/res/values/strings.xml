@@ -13,7 +13,5 @@
     <string name="welcome_login">Iniciar sesión</string>
     <string name="welcome_login_prompt">¿Ya tienes cuenta?</string>
 
-    <!-- Temporary navigation feedback -->
-    <string name="welcome_authentication_pending">El acceso a la cuenta se habilitará en la fase de autenticación.</string>
 
 </resources>

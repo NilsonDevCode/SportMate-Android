@@ -2,27 +2,36 @@ package com.sportmate.android.ui.welcome
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import javax.inject.Inject
 
 @HiltViewModel
 class WelcomeViewModel @Inject constructor() : ViewModel() {
 
-    private val _uiState = MutableStateFlow(WelcomeUiState())
-    val uiState: StateFlow<WelcomeUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<WelcomeUiState>
+        field = MutableStateFlow(WelcomeUiState())
 
-    fun onAuthenticationRequested() {
-        _uiState.update { state ->
-            state.copy(showAuthenticationPendingMessage = true)
+    fun onStartClick() {
+        uiState.update { state ->
+            state.copy(
+                pendingNavigation = WelcomeUiState.NavigationAction.REGISTER,
+            )
         }
     }
 
-    fun onAuthenticationPendingMessageShown() {
-        _uiState.update { state ->
-            state.copy(showAuthenticationPendingMessage = false)
+    fun onLoginClick() {
+        uiState.update { state ->
+            state.copy(
+                pendingNavigation = WelcomeUiState.NavigationAction.LOGIN,
+            )
+        }
+    }
+
+    fun onNavigationHandled() {
+        uiState.update { state ->
+            state.copy(pendingNavigation = null)
         }
     }
 }
