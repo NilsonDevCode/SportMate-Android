@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Application -->
     <string name="app_name">SportMate</string>
+
+    <!-- Welcome -->
+    <string name="welcome_title">El deporte nos une</string>
+
+    <string name="welcome_description">Descubre actividades, participa en eventos y organiza los tuyos en tu municipio.</string>
+
+    <string name="welcome_start">Comenzar</string>
+    <string name="welcome_login">Iniciar sesión</string>
+    <string name="welcome_login_prompt">¿Ya tienes cuenta?</string>
+
+    <!-- Temporary navigation feedback -->
+    <string name="welcome_authentication_pending">El acceso a la cuenta se habilitará en la fase de autenticación.</string>
+
 </resources>

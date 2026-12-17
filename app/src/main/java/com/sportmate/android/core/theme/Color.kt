@@ -1,0 +1,86 @@
+package com.sportmate.android.core.theme
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.colorResource
+import com.sportmate.android.R
+
+@Composable
+internal fun sportMateLightColors(): ColorScheme = lightColorScheme(
+    primary = colorResource(R.color.sm_light_primary),
+    onPrimary = colorResource(R.color.sm_light_on_primary),
+    primaryContainer = colorResource(R.color.sm_light_primary_container),
+    onPrimaryContainer = colorResource(R.color.sm_light_on_primary_container),
+    secondary = colorResource(R.color.sm_light_secondary),
+    onSecondary = colorResource(R.color.sm_light_on_secondary),
+    secondaryContainer = colorResource(R.color.sm_light_secondary_container),
+    onSecondaryContainer = colorResource(R.color.sm_light_on_secondary_container),
+    tertiary = colorResource(R.color.sm_light_tertiary),
+    onTertiary = colorResource(R.color.sm_light_on_tertiary),
+    tertiaryContainer = colorResource(R.color.sm_light_tertiary_container),
+    onTertiaryContainer = colorResource(R.color.sm_light_on_tertiary_container),
+    background = colorResource(R.color.sm_light_background),
+    onBackground = colorResource(R.color.sm_light_on_background),
+    surface = colorResource(R.color.sm_light_surface),
+    onSurface = colorResource(R.color.sm_light_on_surface),
+    surfaceVariant = colorResource(R.color.sm_light_surface_variant),
+    onSurfaceVariant = colorResource(R.color.sm_light_on_surface_variant),
+    surfaceContainerLow = colorResource(R.color.sm_light_surface_container_low),
+    surfaceContainer = colorResource(R.color.sm_light_surface_container),
+    surfaceContainerHigh = colorResource(R.color.sm_light_surface_container_high),
+    outline = colorResource(R.color.sm_light_outline),
+    outlineVariant = colorResource(R.color.sm_light_outline_variant),
+    error = colorResource(R.color.sm_light_error),
+    onError = colorResource(R.color.sm_light_on_error),
+    errorContainer = colorResource(R.color.sm_light_error_container),
+    onErrorContainer = colorResource(R.color.sm_light_on_error_container),
+    surfaceTint = colorResource(R.color.sm_light_primary),
+    inverseSurface = colorResource(R.color.sm_dark_surface),
+    inverseOnSurface = colorResource(R.color.sm_dark_on_surface),
+    inversePrimary = colorResource(R.color.sm_dark_primary),
+    surfaceBright = colorResource(R.color.sm_light_surface_container_high),
+    surfaceDim = colorResource(R.color.sm_light_background),
+    surfaceContainerLowest = colorResource(R.color.sm_light_background),
+    surfaceContainerHighest = colorResource(R.color.sm_light_surface_container_high),
+)
+
+@Composable
+internal fun sportMateDarkColors(): ColorScheme = darkColorScheme(
+    primary = colorResource(R.color.sm_dark_primary),
+    onPrimary = colorResource(R.color.sm_dark_on_primary),
+    primaryContainer = colorResource(R.color.sm_dark_primary_container),
+    onPrimaryContainer = colorResource(R.color.sm_dark_on_primary_container),
+    secondary = colorResource(R.color.sm_dark_secondary),
+    onSecondary = colorResource(R.color.sm_dark_on_secondary),
+    secondaryContainer = colorResource(R.color.sm_dark_secondary_container),
+    onSecondaryContainer = colorResource(R.color.sm_dark_on_secondary_container),
+    tertiary = colorResource(R.color.sm_dark_tertiary),
+    onTertiary = colorResource(R.color.sm_dark_on_tertiary),
+    tertiaryContainer = colorResource(R.color.sm_dark_tertiary_container),
+    onTertiaryContainer = colorResource(R.color.sm_dark_on_tertiary_container),
+    background = colorResource(R.color.sm_dark_background),
+    onBackground = colorResource(R.color.sm_dark_on_background),
+    surface = colorResource(R.color.sm_dark_surface),
+    onSurface = colorResource(R.color.sm_dark_on_surface),
+    surfaceVariant = colorResource(R.color.sm_dark_surface_variant),
+    onSurfaceVariant = colorResource(R.color.sm_dark_on_surface_variant),
+    surfaceContainerLow = colorResource(R.color.sm_dark_surface_container_low),
+    surfaceContainer = colorResource(R.color.sm_dark_surface_container),
+    surfaceContainerHigh = colorResource(R.color.sm_dark_surface_container_high),
+    outline = colorResource(R.color.sm_dark_outline),
+    outlineVariant = colorResource(R.color.sm_dark_outline_variant),
+    error = colorResource(R.color.sm_dark_error),
+    onError = colorResource(R.color.sm_dark_on_error),
+    errorContainer = colorResource(R.color.sm_dark_error_container),
+    onErrorContainer = colorResource(R.color.sm_dark_on_error_container),
+    surfaceTint = colorResource(R.color.sm_dark_primary),
+    inverseSurface = colorResource(R.color.sm_light_surface),
+    inverseOnSurface = colorResource(R.color.sm_light_on_surface),
+    inversePrimary = colorResource(R.color.sm_light_primary),
+    surfaceBright = colorResource(R.color.sm_dark_surface_container_high),
+    surfaceDim = colorResource(R.color.sm_dark_background),
+    surfaceContainerLowest = colorResource(R.color.sm_dark_background),
+    surfaceContainerHighest = colorResource(R.color.sm_dark_surface_container_high),
+)
