@@ -1,67 +1,39 @@
 package com.sportmate.android.ui.navigation
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
-import com.sportmate.android.R
-import com.sportmate.android.ui.welcome.WelcomeScreen
-
-private const val ROOT_STACK_SIZE = 1
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sportmate.android.domain.model.SessionState
+import com.sportmate.android.ui.session.SessionGateScreen
+import com.sportmate.android.ui.session.SessionHomeScreen
+import com.sportmate.android.ui.session.SessionViewModel
 
 @Composable
 fun SportMateNavigation(
     modifier: Modifier = Modifier,
+    viewModel: SessionViewModel = hiltViewModel(),
 ) {
-    val backStack = rememberNavBackStack(Destination.Welcome)
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
 
-    val navigateBack: () -> Unit = {
-        if (backStack.size > ROOT_STACK_SIZE) {
-            backStack.removeLastOrNull()
-        }
+    // Different composition branches: the guest back stack is removed on sign-in.
+    // Protected content is not composed while a session is unverified.
+    when (val session = state.session) {
+        is SessionState.Guest -> GuestNavigation(
+            notice = session.notice, onNoticeHandled = viewModel::onNoticeHandled, modifier = modifier,
+        )
+        is SessionState.Authenticated -> SessionHomeScreen(
+            firstName = session.citizen.firstName,
+            isWorking = state.isWorking,
+            onLogout = viewModel::onLogout,
+            modifier = modifier,
+        )
+        SessionState.Restoring, is SessionState.Unavailable -> SessionGateScreen(
+            uiState = state, onRetry = viewModel::onRetry, onLogout = viewModel::onLogout, modifier = modifier,
+        )
     }
-
-    NavDisplay(
-        backStack = backStack,
-        modifier = modifier.fillMaxSize(),
-        onBack = navigateBack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-        ),
-        entryProvider = entryProvider {
-            entry<Destination.Welcome> {
-                WelcomeScreen(
-                    onNavigateToRegister = {
-                        if (backStack.lastOrNull() == Destination.Welcome) {
-                            backStack.add(Destination.Register)
-                        }
-                    },
-                    onNavigateToLogin = {
-                        if (backStack.lastOrNull() == Destination.Welcome) {
-                            backStack.add(Destination.Login)
-                        }
-                    },
-                )
-            }
-
-            entry<Destination.Register> {
-                NavigationPlaceholder(
-                    titleResId = R.string.navigation_register_title,
-                    onBackClick = navigateBack,
-                )
-            }
-
-            entry<Destination.Login> {
-                NavigationPlaceholder(
-                    titleResId = R.string.welcome_login,
-                    onBackClick = navigateBack,
-                )
-            }
-        },
-    )
 }

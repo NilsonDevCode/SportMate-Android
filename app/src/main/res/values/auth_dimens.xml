@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="auth_content_max_width">560dp</dimen>
+    <dimen name="auth_progress_size">24dp</dimen>
+    <dimen name="auth_progress_stroke">2dp</dimen>
+</resources>
