@@ -2,27 +2,31 @@ package com.sportmate.android.ui.register
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sportmate.android.R
-import com.sportmate.android.domain.model.AuthValidation
 import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.domain.model.NetworkFailure
-import com.sportmate.android.domain.model.RegistrationBo
 import com.sportmate.android.domain.usecase.RegisterUseCase
 import com.sportmate.android.domain.usecase.SearchLocationsUseCase
-import com.sportmate.android.ui.session.AuthOperation
-import com.sportmate.android.ui.session.RetryCountdown
-import com.sportmate.android.ui.session.messageRes
+import com.sportmate.android.ui.register.form.RegisterForm
+import com.sportmate.android.ui.register.form.RegisterSubmission
+import com.sportmate.android.ui.register.form.toRegistrationBo
+import com.sportmate.android.ui.register.form.validationErrorRes
+import com.sportmate.android.ui.register.form.withField
+import com.sportmate.android.ui.register.form.withLocationQuery
+import com.sportmate.android.ui.register.form.withSelectedLocation
+import com.sportmate.android.ui.session.retry.AuthOperation
+import com.sportmate.android.ui.session.messages.messageRes
+import com.sportmate.android.ui.session.retry.RetryCountdown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 private const val FIRST_PAGE = 0
@@ -81,24 +85,7 @@ class RegisterViewModel @Inject constructor(
     fun onFieldChange(field: RegisterForm.Field, value: String) {
         if (submission.value.isSubmitting) return
 
-        form.update { current ->
-            when (field) {
-                RegisterForm.Field.FIRST_NAME ->
-                    current.copy(firstName = value)
-
-                RegisterForm.Field.LAST_NAME ->
-                    current.copy(lastName = value)
-
-                RegisterForm.Field.EMAIL ->
-                    current.copy(email = value)
-
-                RegisterForm.Field.PASSWORD ->
-                    current.copy(password = value)
-
-                RegisterForm.Field.CONFIRMATION ->
-                    current.copy(passwordConfirmation = value)
-            }
-        }
+        form.update { it.withField(field, value) }
 
         clearError()
     }
@@ -118,13 +105,7 @@ class RegisterViewModel @Inject constructor(
     fun onLocationQueryChange(value: String) {
         if (submission.value.isSubmitting) return
 
-        form.update {
-            it.copy(
-                locationQuery = value,
-                selectedLocation = null,
-                postalCode = EMPTY_TEXT,
-            )
-        }
+        form.update { it.withLocationQuery(value) }
 
         clearError()
         searchQuery(value.trim())
@@ -135,16 +116,7 @@ class RegisterViewModel @Inject constructor(
 
         searchJob?.cancel()
 
-        form.update {
-            val matchedPostal = it.locationQuery.trim()
-                .takeIf { code -> code in location.postalCodes }
-                .orEmpty()
-
-            it.copy(
-                selectedLocation = location,
-                postalCode = matchedPostal,
-            )
-        }
+        form.update { it.withSelectedLocation(location) }
 
         search.value = LocationSearchState.Idle
         clearError()
@@ -175,7 +147,7 @@ class RegisterViewModel @Inject constructor(
         ) return
 
         val current = form.value
-        val error = validate(current)
+        val error = current.validationErrorRes()
 
         if (error != null) {
             submission.update {
@@ -204,18 +176,7 @@ class RegisterViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                register(
-                    RegistrationBo(
-                        email = current.email.trim(),
-                        password = current.password,
-                        passwordConfirmation = current.passwordConfirmation,
-                        firstName = current.firstName.trim(),
-                        lastName = current.lastName.trim(),
-                        municipalityId = location.municipalityId,
-                        localityId = location.localityId,
-                        postalCode = current.postalCode.trim().ifEmpty { null },
-                    ),
-                )
+                register(current.toRegistrationBo(location))
 
                 form.update {
                     it.copy(
@@ -259,10 +220,7 @@ class RegisterViewModel @Inject constructor(
 
                 ensureActive()
 
-                if (
-                    form.value.selectedLocation == null &&
-                    form.value.locationQuery.trim() == query
-                ) {
+                if (isCurrentSearch(query)) {
                     search.value = LocationSearchState.Results(
                         next.copy(
                             results = (
@@ -274,10 +232,7 @@ class RegisterViewModel @Inject constructor(
             } catch (failure: NetworkFailure) {
                 ensureActive()
 
-                if (
-                    form.value.selectedLocation == null &&
-                    form.value.locationQuery.trim() == query
-                ) {
+                if (isCurrentSearch(query)) {
                     search.value = current.copy(
                         loadMoreErrorRes = failure.kind.messageRes(),
                     )
@@ -347,19 +302,13 @@ class RegisterViewModel @Inject constructor(
 
                 ensureActive()
 
-                if (
-                    form.value.selectedLocation == null &&
-                    form.value.locationQuery.trim() == query
-                ) {
+                if (isCurrentSearch(query)) {
                     search.value = LocationSearchState.Results(result)
                 }
             } catch (failure: NetworkFailure) {
                 ensureActive()
 
-                if (
-                    form.value.selectedLocation == null &&
-                    form.value.locationQuery.trim() == query
-                ) {
+                if (isCurrentSearch(query)) {
                     search.value = LocationSearchState.Error(
                         failure.kind.messageRes(),
                     )
@@ -374,37 +323,7 @@ class RegisterViewModel @Inject constructor(
         }
     }
 
-    private fun validate(fields: RegisterForm): Int? {
-        val postal = fields.postalCode.trim()
-        val location = fields.selectedLocation
-
-        return when {
-            !AuthValidation.isNameValid(fields.firstName.trim()) ->
-                R.string.register_invalid_first_name
-
-            !AuthValidation.isNameValid(fields.lastName.trim()) ->
-                R.string.register_invalid_last_name
-
-            !AuthValidation.isEmailValid(fields.email.trim()) ->
-                R.string.auth_invalid_email
-
-            !AuthValidation.isNewPasswordValid(fields.password) ->
-                R.string.register_invalid_password
-
-            fields.password != fields.passwordConfirmation ->
-                R.string.register_password_mismatch
-
-            location == null ->
-                R.string.register_location_required
-
-            postal.isNotEmpty() &&
-                    (
-                            !AuthValidation.isPostalCodeValid(postal) ||
-                                    postal !in location.postalCodes
-                            ) ->
-                R.string.register_invalid_postal
-
-            else -> null
-        }
-    }
+    private fun isCurrentSearch(query: String): Boolean =
+        form.value.selectedLocation == null &&
+            form.value.locationQuery.trim() == query
 }

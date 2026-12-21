@@ -1,0 +1,15 @@
+<resources>
+    <string name="event_municipal">Municipal</string>
+    <string name="event_private">Particular</string>
+    <string name="event_no_places">Sin plazas disponibles</string>
+    <string name="event_available_places">%1$d de %2$d plazas libres</string>
+    <string name="event_location_format">%1$s · %2$s</string>
+    <string name="events_empty_title">No hay eventos disponibles</string>
+    <string name="events_empty_message">Prueba a cambiar los filtros o consulta más adelante.</string>
+    <string name="events_loading">Buscando eventos…</string>
+    <string name="event_preview_title">Entrenamiento de atletismo</string>
+    <string name="event_preview_organizer">Ayuntamiento de ejemplo</string>
+    <string name="event_preview_municipality">Elche</string>
+    <string name="event_preview_locality">Torrellano</string>
+    <string name="event_preview_sport">Atletismo</string>
+</resources>

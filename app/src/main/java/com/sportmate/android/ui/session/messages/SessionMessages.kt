@@ -1,4 +1,4 @@
-package com.sportmate.android.ui.session
+package com.sportmate.android.ui.session.messages
 
 import com.sportmate.android.R
 import com.sportmate.android.domain.model.NetworkFailure

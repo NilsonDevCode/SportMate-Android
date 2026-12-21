@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_discover_description">Descubre actividades deportivas cerca de ti.</string>
+    <string name="home_explore_all">Explorar todos los eventos</string>
+    <string name="home_upcoming_events">Próximos eventos</string>
+    <string name="home_refresh">Actualizar</string>
+    <string name="home_loading_events">Cargando eventos…</string>
+    <string name="home_load_more">Ver más eventos</string>
+</resources>

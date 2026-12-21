@@ -19,12 +19,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.sportmate.android.R
 import com.sportmate.android.core.components.SportMateFormActions
 import com.sportmate.android.core.components.SportMateLogoWithName
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.LocationBo
-import com.sportmate.android.ui.register.RegisterForm
+import com.sportmate.android.R
+import com.sportmate.android.ui.register.form.RegisterForm
 import com.sportmate.android.ui.register.RegisterUiState
 
 @Composable

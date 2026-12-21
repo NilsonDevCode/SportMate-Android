@@ -3,8 +3,10 @@ package com.sportmate.android.di
 import android.content.Context
 import com.sportmate.android.R
 import com.sportmate.android.data.remote.AuthApiService
+import com.sportmate.android.data.remote.EventApiService
 import com.sportmate.android.data.remote.GeographyApiService
 import com.sportmate.android.data.remote.OneShotRequestInterceptor
+import com.sportmate.android.data.remote.SportApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -69,4 +71,11 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideGeographyApi(retrofit: Retrofit): GeographyApiService = retrofit.create(GeographyApiService::class.java)
+    @Provides
+    @Singleton
+    fun provideSportApi(retrofit: Retrofit): SportApiService = retrofit.create(SportApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideEventApi(retrofit: Retrofit): EventApiService = retrofit.create(EventApiService::class.java)
 }

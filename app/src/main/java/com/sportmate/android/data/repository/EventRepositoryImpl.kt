@@ -1,0 +1,37 @@
+package com.sportmate.android.data.repository
+
+import com.sportmate.android.data.mapper.toBo
+import com.sportmate.android.data.remote.EventApiService
+import com.sportmate.android.domain.model.EventFilterBo
+import com.sportmate.android.domain.model.EventPageBo
+import com.sportmate.android.domain.repository.EventRepository
+import javax.inject.Inject
+
+class EventRepositoryImpl @Inject constructor(
+    private val api: EventApiService,
+    private val auth: AuthRepositoryImpl,
+) : EventRepository {
+    override suspend fun getEvents(
+        filters: EventFilterBo,
+        page: Int,
+        size: Int,
+    ): EventPageBo = auth.readAuthenticated { authorization ->
+        api.getEvents(
+            authorization = authorization,
+            municipalityId = filters.municipalityId,
+            localityId = filters.localityId,
+            communityId = filters.communityId,
+            provinceId = filters.provinceId,
+            sportId = filters.sportId,
+            organizerType = filters.organizerType?.name,
+            category = filters.category?.name,
+            postalCode = filters.postalCode,
+            from = filters.from?.toString(),
+            to = filters.to?.toString(),
+            availableOnly = filters.availableOnly,
+            text = filters.text,
+            page = page,
+            size = size,
+        ).toBo()
+    }
+}

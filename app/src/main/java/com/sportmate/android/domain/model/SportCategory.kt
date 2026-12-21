@@ -1,0 +1,17 @@
+package com.sportmate.android.domain.model
+
+enum class SportCategory {
+    TEAM_SPORTS,
+    RACKET_SPORTS,
+    ATHLETICS_ENDURANCE,
+    WATER_SPORTS,
+    CYCLING,
+    COMBAT_SPORTS,
+    OUTDOOR_SPORTS,
+    STRENGTH_CONDITIONING,
+    WELLNESS_MOVEMENT,
+    PRECISION_SPORTS,
+    URBAN_SPORTS,
+    WINTER_SPORTS,
+    OTHER_SPORTS,
+}

@@ -1,5 +1,7 @@
 package com.sportmate.android.ui.session
 
+import com.sportmate.android.ui.session.messages.messageRes
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

@@ -35,7 +35,7 @@ class AuthRepositoryImplTest {
     fun freshInstallStartsAsGuest() = runTest {
         val fixture = Fixture()
         fixture.repository.restoreSession()
-        assertEquals(SessionState.Guest(), fixture.repository.session.value)
+        assertEquals(SessionState.Unauthenticated(), fixture.repository.session.value)
         assertEquals(0, fixture.api.profileCalls)
     }
 
@@ -76,7 +76,7 @@ class AuthRepositoryImplTest {
         fixture.repository.restoreSession()
         assertEquals(1, fixture.api.refreshCalls)
         assertNull(fixture.storage.current)
-        assertEquals(SessionState.Guest(SessionState.Notice.SIGN_IN_AGAIN), fixture.repository.session.value)
+        assertEquals(SessionState.Unauthenticated(SessionState.Notice.SIGN_IN_AGAIN), fixture.repository.session.value)
     }
 
     @Test
@@ -99,7 +99,7 @@ class AuthRepositoryImplTest {
         fixture.api.failLogout = true
         fixture.repository.logout()
         assertNull(fixture.storage.current)
-        assertEquals(SessionState.Guest(SessionState.Notice.REMOTE_LOGOUT_UNCONFIRMED), fixture.repository.session.value)
+        assertEquals(SessionState.Unauthenticated(SessionState.Notice.REMOTE_LOGOUT_UNCONFIRMED), fixture.repository.session.value)
     }
 
     @Test
@@ -110,7 +110,7 @@ class AuthRepositoryImplTest {
         fixture.repository.login("municipal@example.test", "not-a-real-password")
         assertNull(fixture.storage.current)
         assertEquals(1, fixture.api.logoutCalls)
-        assertEquals(SessionState.Guest(SessionState.Notice.NOT_CITIZEN), fixture.repository.session.value)
+        assertEquals(SessionState.Unauthenticated(SessionState.Notice.NOT_CITIZEN), fixture.repository.session.value)
     }
 
     @Test
@@ -122,7 +122,7 @@ class AuthRepositoryImplTest {
         fixture.api.refreshStarted.await()
         operation.cancelAndJoin()
         assertNull(fixture.storage.current)
-        assertEquals(SessionState.Guest(SessionState.Notice.SIGN_IN_AGAIN), fixture.repository.session.value)
+        assertEquals(SessionState.Unauthenticated(SessionState.Notice.SIGN_IN_AGAIN), fixture.repository.session.value)
         fixture.repository.restoreSession()
         assertEquals(1, fixture.api.refreshCalls)
     }
@@ -143,7 +143,7 @@ class AuthRepositoryImplTest {
         }
 
         assertEquals(ONE_CALL, fixture.api.loginCalls)
-        assertEquals(SessionState.Guest(), fixture.repository.session.value)
+        assertEquals(SessionState.Unauthenticated(), fixture.repository.session.value)
         assertNull(fixture.storage.current)
         assertEquals(NO_CALLS, fixture.api.registerCalls)
 
@@ -159,6 +159,41 @@ class AuthRepositoryImplTest {
         assertEquals(ONE_CALL, fixture.api.profileCalls)
         assertEquals(fixture.api.fresh.refreshToken, fixture.storage.current?.refreshToken)
         assertTrue(fixture.repository.session.value is SessionState.Authenticated)
+    }
+
+    @Test
+    fun authenticatedReadRotatesAndRetriesOnlyOnce() = runTest {
+        val fixture = Fixture(stored = oldPair())
+        fixture.repository.restoreSession()
+        val headers = mutableListOf<String>()
+        val result = fixture.repository.readAuthenticated { header ->
+            headers.add(header)
+            if (header == "Bearer old-access") {
+                throw HttpException(Response.error<Unit>(401, "{}".toResponseBody()))
+            }
+            "success"
+        }
+        assertEquals("success", result)
+        assertEquals(listOf("Bearer old-access", "Bearer fresh-access"), headers)
+        assertEquals(1, fixture.api.refreshCalls)
+    }
+
+    @Test
+    fun authenticatedReadDoesNotRetryServerFailure() = runTest {
+        val fixture = Fixture(stored = oldPair())
+        fixture.repository.restoreSession()
+        var calls = 0
+        try {
+            fixture.repository.readAuthenticated<Unit> {
+                calls++
+                throw HttpException(Response.error<Unit>(503, "{}".toResponseBody()))
+            }
+            fail("Expected server failure")
+        } catch (failure: NetworkFailure) {
+            assertEquals(NetworkFailure.Kind.SERVER, failure.kind)
+        }
+        assertEquals(1, calls)
+        assertEquals(0, fixture.api.refreshCalls)
     }
 
     private class Fixture(stored: AuthTokenResponseDto? = null) {

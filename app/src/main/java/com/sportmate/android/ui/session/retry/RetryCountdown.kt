@@ -1,4 +1,4 @@
-package com.sportmate.android.ui.session
+package com.sportmate.android.ui.session.retry
 
 import android.os.SystemClock
 import javax.inject.Inject

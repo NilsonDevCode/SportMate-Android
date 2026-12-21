@@ -15,6 +15,7 @@ import com.sportmate.android.domain.model.RegistrationBo
 import com.sportmate.android.domain.model.SessionState
 import com.sportmate.android.domain.repository.AuthRepository
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
@@ -26,6 +27,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+@Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val api: AuthApiService,
     private val storage: SessionStorage,
@@ -48,7 +50,7 @@ class AuthRepositoryImpl @Inject constructor(
 
         if (
             session.value is SessionState.Authenticated ||
-            session.value is SessionState.Guest
+            session.value is SessionState.Unauthenticated
         ) return@serialized
 
         session.value = SessionState.Restoring
@@ -61,7 +63,7 @@ class AuthRepositoryImpl @Inject constructor(
         }
 
         if (stored == null) {
-            session.value = SessionState.Guest()
+            session.value = SessionState.Unauthenticated()
         } else {
             tokens = stored
             validate(stored, allowRefresh = true)
@@ -101,7 +103,7 @@ class AuthRepositoryImpl @Inject constructor(
         email: String,
         password: String,
     ): Unit = serialized {
-        if (session.value !is SessionState.Guest) {
+        if (session.value !is SessionState.Unauthenticated) {
             return@serialized
         }
 
@@ -120,7 +122,7 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun register(
         registration: RegistrationBo,
     ): Unit = serialized {
-        if (session.value !is SessionState.Guest) {
+        if (session.value !is SessionState.Unauthenticated) {
             return@serialized
         }
 
@@ -158,14 +160,14 @@ class AuthRepositoryImpl @Inject constructor(
                 couldRead
             }
         } catch (cancelled: CancellationException) {
-            session.value = SessionState.Guest(
+            session.value = SessionState.Unauthenticated(
                 SessionState.Notice.REMOTE_LOGOUT_UNCONFIRMED,
             )
 
             throw cancelled
         }
 
-        session.value = SessionState.Guest(
+        session.value = SessionState.Unauthenticated(
             notice = if (confirmed) {
                 null
             } else {
@@ -176,11 +178,45 @@ class AuthRepositoryImpl @Inject constructor(
 
     override fun acknowledgeNotice() {
         session.update { state ->
-            if (state is SessionState.Guest) {
+            if (state is SessionState.Unauthenticated) {
                 state.copy(notice = null)
             } else {
                 state
             }
+        }
+    }
+
+    internal suspend fun <T> readAuthenticated(
+        request: suspend (String) -> T,
+    ): T = serialized {
+        val original = requireAuthenticatedPair()
+        try {
+            network.call { request("${ApiRoutes.BEARER} ${original.accessToken}") }
+        } catch (failure: NetworkFailure) {
+            if (failure.kind != NetworkFailure.Kind.UNAUTHORIZED) throw failure
+
+            rotate(original)
+            val fresh = requireAuthenticatedPair()
+            try {
+                network.call { request("${ApiRoutes.BEARER} ${fresh.accessToken}") }
+            } catch (retryFailure: NetworkFailure) {
+                if (retryFailure.kind == NetworkFailure.Kind.UNAUTHORIZED) {
+                    discard(SessionState.Notice.SIGN_IN_AGAIN)
+                }
+                throw retryFailure
+            }
+        }
+    }
+
+    private fun requireAuthenticatedPair(): AuthTokenResponseDto {
+        val state = session.value
+        if (state is SessionState.Unavailable) throw NetworkFailure(state.reason)
+        if (state !is SessionState.Authenticated) {
+            throw NetworkFailure(NetworkFailure.Kind.UNAUTHORIZED)
+        }
+        return tokens ?: run {
+            discard(SessionState.Notice.SIGN_IN_AGAIN)
+            throw NetworkFailure(NetworkFailure.Kind.UNAUTHORIZED)
         }
     }
 
@@ -210,7 +246,7 @@ class AuthRepositoryImpl @Inject constructor(
                 if (clearLocal()) {
                     revoke(pair)
 
-                    session.value = SessionState.Guest(
+                    session.value = SessionState.Unauthenticated(
                         SessionState.Notice.NOT_CITIZEN,
                     )
                 }
@@ -221,7 +257,7 @@ class AuthRepositoryImpl @Inject constructor(
             session.value = SessionState.Authenticated(profile.toBo())
         } catch (cancelled: CancellationException) {
             session.value = if (tokens == null) {
-                SessionState.Guest(SessionState.Notice.SIGN_IN_AGAIN)
+                SessionState.Unauthenticated(SessionState.Notice.SIGN_IN_AGAIN)
             } else {
                 SessionState.Unavailable(NetworkFailure.Kind.CONNECTION)
             }
@@ -256,13 +292,13 @@ class AuthRepositoryImpl @Inject constructor(
                 )
             }
         } catch (cancelled: CancellationException) {
-            session.value = SessionState.Guest(
+            session.value = SessionState.Unauthenticated(
                 SessionState.Notice.SIGN_IN_AGAIN,
             )
 
             throw cancelled
         } catch (_: NetworkFailure) {
-            session.value = SessionState.Guest(
+            session.value = SessionState.Unauthenticated(
                 SessionState.Notice.SIGN_IN_AGAIN,
             )
 
@@ -290,7 +326,7 @@ class AuthRepositoryImpl @Inject constructor(
 
     private fun discard(notice: SessionState.Notice) {
         if (clearLocal()) {
-            session.value = SessionState.Guest(notice)
+            session.value = SessionState.Unauthenticated(notice)
         }
     }
 

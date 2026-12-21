@@ -1,4 +1,4 @@
-package com.sportmate.android.ui.register
+package com.sportmate.android.ui.register.form
 
 import com.sportmate.android.domain.model.LocationBo
 

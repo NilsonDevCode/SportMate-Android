@@ -14,13 +14,13 @@ import androidx.navigation3.ui.NavDisplay
 import com.sportmate.android.domain.model.SessionState
 import com.sportmate.android.ui.login.LoginScreen
 import com.sportmate.android.ui.register.RegisterScreen
-import com.sportmate.android.ui.session.messageRes
+import com.sportmate.android.ui.session.messages.messageRes
 import com.sportmate.android.ui.welcome.WelcomeScreen
 
 private const val ROOT_STACK_SIZE = 1
 
 @Composable
-fun GuestNavigation(
+fun UnauthenticatedNavigation(
     notice: SessionState.Notice?,
     onNoticeHandled: () -> Unit,
     modifier: Modifier = Modifier,

@@ -2,7 +2,7 @@ package com.sportmate.android.domain.model
 
 sealed interface SessionState {
     data object Restoring : SessionState
-    data class Guest(val notice: Notice? = null) : SessionState
+    data class Unauthenticated(val notice: Notice? = null) : SessionState
     data class Authenticated(val citizen: CitizenBo) : SessionState
     data class Unavailable(val reason: NetworkFailure.Kind) : SessionState
 

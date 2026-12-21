@@ -3,9 +3,13 @@ package com.sportmate.android.di
 import com.sportmate.android.data.local.SecureSessionStorage
 import com.sportmate.android.data.local.SessionStorage
 import com.sportmate.android.data.repository.AuthRepositoryImpl
+import com.sportmate.android.data.repository.EventRepositoryImpl
 import com.sportmate.android.data.repository.GeographyRepositoryImpl
+import com.sportmate.android.data.repository.SportRepositoryImpl
 import com.sportmate.android.domain.repository.AuthRepository
+import com.sportmate.android.domain.repository.EventRepository
 import com.sportmate.android.domain.repository.GeographyRepository
+import com.sportmate.android.domain.repository.SportRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -20,10 +24,16 @@ abstract class RepositoryModule {
     abstract fun bindSessionStorage(implementation: SecureSessionStorage): SessionStorage
 
     @Binds
-    @Singleton
     abstract fun bindAuthRepository(implementation: AuthRepositoryImpl): AuthRepository
 
     @Binds
     @Singleton
     abstract fun bindGeographyRepository(implementation: GeographyRepositoryImpl): GeographyRepository
+    @Binds
+    @Singleton
+    abstract fun bindSportRepository(implementation: SportRepositoryImpl): SportRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindEventRepository(implementation: EventRepositoryImpl): EventRepository
 }

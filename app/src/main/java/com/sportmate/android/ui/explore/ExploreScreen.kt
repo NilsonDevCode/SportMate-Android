@@ -1,0 +1,35 @@
+package com.sportmate.android.ui.explore
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sportmate.android.core.theme.SportMateTheme
+import com.sportmate.android.ui.explore.components.ExploreContent
+
+@Composable
+fun ExploreScreen(
+    modifier: Modifier = Modifier,
+    viewModel: ExploreViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    ExploreContent(
+        uiState = uiState,
+        onChange = viewModel::onFiltersChanged,
+        onSearchLocation = viewModel::onSearchLocations,
+        onSelectLocation = viewModel::onLocationSelected,
+        onApply = viewModel::onApply,
+        onClear = viewModel::onClear,
+        onRetry = viewModel::onRetry,
+        onLoadMore = viewModel::onLoadMore,
+        modifier = modifier,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ExploreScreenPreview() {
+    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}) }
+}
