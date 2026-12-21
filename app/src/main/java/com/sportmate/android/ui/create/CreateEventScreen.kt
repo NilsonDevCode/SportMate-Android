@@ -1,18 +1,37 @@
 package com.sportmate.android.ui.create
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sportmate.android.core.theme.SportMateTheme
-import com.sportmate.android.ui.navigation.components.PendingDestinationContent
+import com.sportmate.android.ui.create.components.CreateEventContent
 
 @Composable
-fun CreateEventScreen(modifier: Modifier = Modifier) {
-    PendingDestinationContent(modifier = modifier)
+fun CreateEventScreen(
+    modifier: Modifier = Modifier,
+    viewModel: CreateEventViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CreateEventContent(
+        uiState = state,
+        onChange = viewModel::onFormChanged,
+        onSelectLocation = viewModel::onLocationSelected,
+        onSearchLocations = viewModel::onSearchLocations,
+        onRetrySports = viewModel::onRetrySports,
+        onSubmit = viewModel::onSubmit,
+        onAcknowledge = viewModel::onAcknowledgeUncertainOutcome,
+        onStartAnother = viewModel::onStartAnotherEvent,
+        modifier = modifier,
+    )
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun CreateEventScreenPreview() {
-    SportMateTheme { CreateEventScreen() }
+    SportMateTheme {
+        CreateEventContent(CreateEventUiState(), {}, {}, {}, {}, {}, {}, {})
+    }
 }

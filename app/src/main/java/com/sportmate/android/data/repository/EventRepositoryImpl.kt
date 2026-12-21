@@ -1,17 +1,27 @@
 package com.sportmate.android.data.repository
 
 import com.sportmate.android.data.mapper.toBo
+import com.sportmate.android.data.mapper.toDto
 import com.sportmate.android.data.remote.EventApiService
 import com.sportmate.android.domain.model.EventBo
+import com.sportmate.android.domain.model.EventCreationBo
 import com.sportmate.android.domain.model.EventFilterBo
 import com.sportmate.android.domain.model.EventPageBo
+import com.sportmate.android.domain.repository.EventCreationRepository
 import com.sportmate.android.domain.repository.EventRepository
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class EventRepositoryImpl @Inject constructor(
     private val api: EventApiService,
     private val auth: AuthRepositoryImpl,
-) : EventRepository {
+) : EventRepository, EventCreationRepository {
+    override suspend fun createEvent(event: EventCreationBo): EventBo =
+        auth.writeAuthenticated { authorization ->
+            api.createEvent(authorization, event.toDto()).toBo()
+        }
+
     override suspend fun getEvents(
         filters: EventFilterBo,
         page: Int,

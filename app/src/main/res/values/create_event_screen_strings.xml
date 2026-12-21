@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_heading">Publicar evento deportivo</string>
+    <string name="create_success">Evento publicado correctamente</string>
+    <string name="create_another">Crear otro evento</string>
+    <string name="create_uncertain_warning">No vuelvas a publicar hasta verificar si el evento ya existe.</string>
+    <string name="create_checked">He comprobado que no se publicó</string>
+    <string name="create_publishing">Publicando evento…</string>
+    <string name="create_retry_blocked">Espera antes de volver a intentarlo.</string>
+    <string name="create_publish">Publicar evento</string>
+    <string name="create_title">Título</string>
+    <string name="create_description">Descripción</string>
+    <string name="create_maps">Enlace de Google Maps</string>
+    <string name="create_maps_help">Copia el enlace de compartir de Google Maps y pégalo aquí.</string>
+    <string name="create_capacity">Número de plazas</string>
+    <string name="create_choose_sport">Seleccionar deporte</string>
+    <string name="create_loading_sports">Cargando deportes…</string>
+    <string name="create_search_sport">Buscar deporte o categoría</string>
+    <string name="create_no_sports">No se han encontrado deportes.</string>
+    <string name="create_location">Municipio o localidad</string>
+    <string name="create_location_help">Selecciona una localidad de los resultados.</string>
+    <string name="create_loading_locations">Buscando localidades…</string>
+    <string name="create_no_localities">No hay localidades seleccionables en esta página.</string>
+    <string name="create_start_zone">Fecha y hora en la zona del dispositivo: %1$s</string>
+    <string name="create_choose_start">Seleccionar fecha y hora</string>
+    <string name="create_choose_time">Seleccionar hora</string>
+    <string name="create_invalid_local_time">Esa hora no existe en la zona horaria seleccionada. Elige otra.</string>
+</resources>

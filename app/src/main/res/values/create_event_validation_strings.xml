@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_invalid_title">Introduce un título de entre 1 y 120 caracteres.</string>
+    <string name="create_invalid_description">Introduce una descripción de entre 1 y 2000 caracteres.</string>
+    <string name="create_invalid_sport">Selecciona un deporte del catálogo.</string>
+    <string name="create_invalid_location">Selecciona una localidad del catálogo geográfico.</string>
+    <string name="create_invalid_maps">Introduce un enlace HTTPS válido de Google Maps (máximo 2048 caracteres).</string>
+    <string name="create_invalid_capacity">Introduce un número entero de plazas mayor que cero.</string>
+    <string name="create_invalid_start">Selecciona una fecha y hora futuras.</string>
+    <string name="create_uncertain_outcome">No se ha podido confirmar la publicación. Comprueba tus eventos antes de volver a publicar.</string>
+</resources>
