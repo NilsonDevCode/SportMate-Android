@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_count">Notificaciones sin leer: %1$d</string>
+    <string name="notifications_count_unknown">Notificaciones · contador no disponible</string>
+    <string name="notifications_count_overflow">99+</string>
+    <string name="notifications_refresh">Actualizar notificaciones</string>
+    <string name="notifications_mark_all">Marcar todas como leídas</string>
+    <string name="notifications_mark_all_hint">Se marcan las notificaciones encontradas. Los nuevos avisos pueden seguir pendientes.</string>
+    <string name="notifications_mark_read">Marcar como leída</string>
+    <string name="notifications_open_event">Abrir evento</string>
+    <string name="notifications_loading">Consultando notificaciones…</string>
+    <string name="notifications_marking">Marcando como leída…</string>
+    <string name="notifications_marking_all">Marcando notificaciones como leídas…</string>
+    <string name="notifications_refresh_required">Actualiza las notificaciones para confirmar su estado antes de continuar.</string>
+    <string name="notifications_empty">No tienes notificaciones.</string>
+    <string name="notifications_load_more">Cargar más notificaciones</string>
+    <string name="notifications_event_changed">Evento modificado</string>
+    <string name="notifications_event_cancelled">Evento cancelado</string>
+    <string name="notifications_unread">Sin leer</string>
+    <string name="notifications_read">Leída</string>
+    <string name="notifications_received_at">Recibida: %1$s</string>
+    <string name="notifications_reason">Motivo: %1$s</string>
+    <string name="notifications_previous_start">Fecha anterior (hora local): %1$s</string>
+    <string name="notifications_new_start">Nueva fecha (hora local): %1$s</string>
+    <string name="notifications_cancelled_start">Fecha prevista (hora local): %1$s</string>
+    <string name="notifications_reconfirm_hint">Abre el evento para revisar los cambios y reconfirmar tu asistencia si corresponde.</string>
+</resources>

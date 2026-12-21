@@ -6,6 +6,7 @@ import com.sportmate.android.data.repository.AccountRepositoryImpl
 import com.sportmate.android.data.repository.AuthRepositoryImpl
 import com.sportmate.android.data.repository.EventRepositoryImpl
 import com.sportmate.android.data.repository.GeographyRepositoryImpl
+import com.sportmate.android.data.repository.NotificationRepositoryImpl
 import com.sportmate.android.data.repository.RegistrationRepositoryImpl
 import com.sportmate.android.data.repository.SportRepositoryImpl
 import com.sportmate.android.data.repository.ThemeRepositoryImpl
@@ -15,6 +16,7 @@ import com.sportmate.android.domain.repository.EventCreationRepository
 import com.sportmate.android.domain.repository.EventManagementRepository
 import com.sportmate.android.domain.repository.EventRepository
 import com.sportmate.android.domain.repository.GeographyRepository
+import com.sportmate.android.domain.repository.NotificationRepository
 import com.sportmate.android.domain.repository.RegistrationRepository
 import com.sportmate.android.domain.repository.SportRepository
 import com.sportmate.android.domain.repository.ThemeRepository
@@ -59,4 +61,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindThemeRepository(implementation: ThemeRepositoryImpl): ThemeRepository
+
+    @Binds
+    abstract fun bindNotificationRepository(implementation: NotificationRepositoryImpl): NotificationRepository
 }

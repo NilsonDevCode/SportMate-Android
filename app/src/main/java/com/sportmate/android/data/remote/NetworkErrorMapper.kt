@@ -33,6 +33,8 @@ class NetworkErrorMapper @Inject constructor(private val json: Json) {
         block()
     } catch (error: CancellationException) {
         throw error
+    } catch (failure: NetworkFailure) {
+        throw failure
     } catch (error: HttpException) {
         throw mapHttp(error)
     } catch (error: SerializationException) {

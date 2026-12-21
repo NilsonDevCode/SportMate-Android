@@ -5,7 +5,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -21,6 +28,8 @@ import com.sportmate.android.ui.home.HomeScreen
 import com.sportmate.android.ui.navigation.components.SportMateBottomBar
 import com.sportmate.android.ui.navigation.components.SportMateNavigationHeader
 import com.sportmate.android.ui.notifications.NotificationsScreen
+import com.sportmate.android.ui.notifications.NotificationsUiState
+import com.sportmate.android.ui.notifications.NotificationsViewModel
 import com.sportmate.android.ui.profile.ProfileScreen
 
 private const val ROOT_STACK_SIZE = 1
@@ -31,9 +40,17 @@ fun AuthenticatedNavigation(
     isWorking: Boolean,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    notificationsViewModel: NotificationsViewModel = hiltViewModel(),
 ) {
+    val notificationState by notificationsViewModel.uiState.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val backStack = rememberNavBackStack(Destination.Home)
     val current = backStack.lastOrNull() as? Destination ?: Destination.Home
+    LaunchedEffect(lifecycle, citizen.id, current == Destination.Notifications) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            notificationsViewModel.syncWhileForeground(inboxVisible = current == Destination.Notifications)
+        }
+    }
     val navigateBack: () -> Unit = {
         if (backStack.size > ROOT_STACK_SIZE) backStack.removeLastOrNull()
     }
@@ -61,6 +78,7 @@ fun AuthenticatedNavigation(
             if (current !is Destination.ManageEvent) {
                 SportMateNavigationHeader(
                     destination = current,
+                    unreadCount = notificationState.unreadCount.takeIf { notificationState.ownerId == citizen.id },
                     onNotifications = {
                         if (current != Destination.Notifications && current !is Destination.EventDetail) {
                             backStack.add(Destination.Notifications)
@@ -103,7 +121,14 @@ fun AuthenticatedNavigation(
                 entry<Destination.ManageEvent> { destination ->
                     ManageEventScreen(eventId = destination.eventId, onBack = navigateBack)
                 }
-                entry<Destination.Notifications> { NotificationsScreen() }
+                entry<Destination.Notifications> {
+                    NotificationsScreen(
+                        state = notificationState.takeIf { it.ownerId == citizen.id }
+                            ?: NotificationsUiState(),
+                        onAction = notificationsViewModel::onAction,
+                        onEvent = openEvent,
+                    )
+                }
             },
         )
     }

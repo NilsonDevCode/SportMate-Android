@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.sportmate.android.R
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.ui.navigation.Destination
+import com.sportmate.android.ui.notifications.components.NotificationBell
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,6 +24,7 @@ fun SportMateNavigationHeader(
     onNotifications: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    unreadCount: Long? = null,
 ) {
     val managing = destination is Destination.ManageEvent
     val detail = destination is Destination.EventDetail || managing
@@ -41,9 +43,7 @@ fun SportMateNavigationHeader(
         },
         actions = {
             if (!notifications && !detail) {
-                IconButton(onClick = onNotifications) {
-                    Icon(painterResource(R.drawable.ic_nav_notifications), stringResource(R.string.nav_notifications))
-                }
+                NotificationBell(unreadCount = unreadCount, onClick = onNotifications)
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

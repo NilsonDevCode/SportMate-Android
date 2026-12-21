@@ -1,0 +1,37 @@
+package com.sportmate.android.ui.notifications.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.sportmate.android.R
+import com.sportmate.android.ui.notifications.NotificationsUiState
+import com.sportmate.android.ui.notifications.state.NotificationAction
+
+@Composable
+internal fun NotificationControls(state: NotificationsUiState, onAction: (NotificationAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xs))) {
+        Text(
+            text = state.unreadCount?.let { stringResource(R.string.notifications_count, it) }
+                ?: stringResource(R.string.notifications_count_unknown),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        OutlinedButton(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onAction(NotificationAction.Refresh) },
+            enabled = state.canRefresh,
+        ) { Text(stringResource(R.string.notifications_refresh)) }
+        OutlinedButton(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onAction(NotificationAction.MarkAllRead) },
+            enabled = state.canMarkAll,
+        ) { Text(stringResource(R.string.notifications_mark_all)) }
+        Text(stringResource(R.string.notifications_mark_all_hint), style = MaterialTheme.typography.bodySmall)
+    }
+}

@@ -6,6 +6,7 @@ import com.sportmate.android.data.remote.AccountApiService
 import com.sportmate.android.data.remote.AuthApiService
 import com.sportmate.android.data.remote.EventApiService
 import com.sportmate.android.data.remote.GeographyApiService
+import com.sportmate.android.data.remote.NotificationApiService
 import com.sportmate.android.data.remote.OneShotRequestInterceptor
 import com.sportmate.android.data.remote.RegistrationApiService
 import com.sportmate.android.data.remote.SportApiService
@@ -88,4 +89,9 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideAccountApi(retrofit: Retrofit): AccountApiService = retrofit.create(AccountApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideNotificationApi(retrofit: Retrofit): NotificationApiService =
+        retrofit.create(NotificationApiService::class.java)
 }

@@ -41,4 +41,8 @@ internal object ApiRoutes {
 
     const val CHANGE_PASSWORD = PROFILE + "/change-password"
     const val DELETE_ACCOUNT = PROFILE + "/deletion"
+
+    const val NOTIFICATIONS = API + "notifications"
+    const val NOTIFICATION_ID = "notificationId"
+    const val NOTIFICATION_READ = NOTIFICATIONS + "/{" + NOTIFICATION_ID + "}/read"
 }
