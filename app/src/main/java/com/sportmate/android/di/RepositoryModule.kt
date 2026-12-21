@@ -9,6 +9,7 @@ import com.sportmate.android.data.repository.RegistrationRepositoryImpl
 import com.sportmate.android.data.repository.SportRepositoryImpl
 import com.sportmate.android.domain.repository.AuthRepository
 import com.sportmate.android.domain.repository.EventCreationRepository
+import com.sportmate.android.domain.repository.EventManagementRepository
 import com.sportmate.android.domain.repository.EventRepository
 import com.sportmate.android.domain.repository.GeographyRepository
 import com.sportmate.android.domain.repository.RegistrationRepository
@@ -44,4 +45,7 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindRegistrationRepository(implementation: RegistrationRepositoryImpl): RegistrationRepository
+
+    @Binds
+    abstract fun bindEventManagementRepository(implementation: EventRepositoryImpl): EventManagementRepository
 }

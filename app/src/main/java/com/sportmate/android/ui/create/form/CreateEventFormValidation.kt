@@ -13,12 +13,20 @@ private const val MAX_MAPS_URL_LENGTH = 2048
 private const val HTTPS = "https"
 private val MAP_HOSTS = setOf("www.google.com", "maps.google.com", "google.com", "maps.app.goo.gl", "goo.gl")
 
-internal fun CreateEventForm.validationError(now: Instant): Int? = when {
+internal fun CreateEventForm.validationError(now: Instant): Int? =
+    validationError(now, sport?.id, location?.municipalityId, location?.localityId)
+
+internal fun CreateEventForm.validationError(
+    now: Instant,
+    sportId: Long?,
+    municipalityId: Long?,
+    localityId: Long?,
+): Int? = when {
     title.isBlank() || title.trim().length > MAX_TITLE_LENGTH -> R.string.create_invalid_title
     description.isBlank() || description.trim().length > MAX_DESCRIPTION_LENGTH -> R.string.create_invalid_description
-    sport == null || sport.id < MIN_ID -> R.string.create_invalid_sport
-    location == null || location.municipalityId < MIN_ID ||
-        location.localityId == null || location.localityId < MIN_ID -> R.string.create_invalid_location
+    sportId == null || sportId < MIN_ID -> R.string.create_invalid_sport
+    municipalityId == null || municipalityId < MIN_ID ||
+        localityId == null || localityId < MIN_ID -> R.string.create_invalid_location
     !isMapsUrlValid(mapsUrl.trim()) -> R.string.create_invalid_maps
     capacity.trim().toIntOrNull()?.let { it >= MIN_CAPACITY } != true -> R.string.create_invalid_capacity
     startsAt == null || startsAt <= now -> R.string.create_invalid_start

@@ -35,4 +35,7 @@ internal object ApiRoutes {
     const val EVENT_OWN_REGISTRATION = EVENT_REGISTRATIONS + "/me"
     const val EVENT_RECONFIRMATION = EVENT_OWN_REGISTRATION + "/reconfirmation"
     const val OWN_REGISTRATIONS = API + "registrations/me"
+
+    const val OWN_EVENTS = EVENTS + "/mine"
+    const val EVENT_CANCELLATION = EVENT_DETAIL + "/cancellation"
 }

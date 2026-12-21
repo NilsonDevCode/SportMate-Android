@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_created">Mis eventos</string>
+    <string name="activity_registered">Inscripciones</string>
+    <string name="activity_history">Historial</string>
+    <string name="activity_refresh">Actualizar actividad</string>
+    <string name="activity_empty">No hay eventos en esta sección.</string>
+    <string name="activity_empty_page">No hay resultados en las páginas cargadas. Puedes cargar más.</string>
+    <string name="activity_event_cancelled">Evento cancelado</string>
+    <string name="activity_manage">Gestionar evento</string>
+    <string name="activity_registration_confirmed">Inscripción confirmada</string>
+    <string name="activity_registration_cancelled">Inscripción cancelada</string>
+    <string name="activity_registration_pending">Pendiente de reconfirmación</string>
+    <string name="activity_event_unavailable">Los datos de este evento ya no están disponibles. Se conserva tu inscripción.</string>
+    <string name="activity_reconfirm_hint">Abre el evento para revisar los cambios y reconfirmar tu asistencia.</string>
+    <string name="manage_capacity_occupied">Las plazas no pueden ser inferiores a las plazas ocupadas.</string>
+    <string name="manage_invalid_change_reason">El motivo del cambio admite un máximo de 500 caracteres.</string>
+    <string name="manage_reason_required">Indica el motivo del cambio de fecha o ubicación que afecta a los asistentes.</string>
+    <string name="manage_invalid_cancellation_reason">Indica un motivo de cancelación de entre 1 y 500 caracteres.</string>
+    <string name="manage_keep_sport">Mantener deporte actual</string>
+    <string name="manage_original_location">Ubicación actual: %1$s, %2$s</string>
+    <string name="manage_new_location">Buscar nueva localidad</string>
+    <string name="manage_location_hint">Deja la búsqueda vacía para mantener la ubicación. Si la cambias, selecciona una localidad.</string>
+    <string name="manage_keep_location">Mantener ubicación actual</string>
+    <string name="manage_cancel_heading">Cancelar evento</string>
+    <string name="manage_cancel_reason">Motivo de cancelación</string>
+    <string name="manage_cancel_event">Cancelar evento</string>
+    <string name="manage_cancel_warning">La cancelación es definitiva. El servidor avisará a los inscritos y cancelará sus inscripciones.</string>
+    <string name="manage_current_capacity">Plazas ocupadas: %1$d de %2$d</string>
+    <string name="manage_change_reason">Motivo del cambio</string>
+    <string name="manage_change_hint">Si cambias la fecha o ubicación, indica el motivo. El backend determinará si corresponde pedir reconfirmación a los asistentes.</string>
+    <string name="manage_save">Guardar cambios</string>
+    <string name="manage_cancelling">Cancelando evento…</string>
+    <string name="manage_saving">Guardando cambios…</string>
+    <string name="manage_cancelled_success">Evento cancelado correctamente</string>
+    <string name="manage_saved_success">Cambios guardados correctamente</string>
+    <string name="manage_return">Volver a Actividad</string>
+    <string name="manage_reload_required">No se puede confirmar el estado actual. Recarga el evento y revisa los datos antes de volver a guardar. No se ha repetido la petición.</string>
+    <string name="manage_reload">Recargar y revisar</string>
+    <string name="manage_not_editable">Este evento no está disponible para su gestión. Solo puedes gestionar tus eventos publicados que todavía no han comenzado.</string>
+</resources>

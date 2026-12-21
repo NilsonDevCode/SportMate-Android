@@ -24,9 +24,10 @@ fun SportMateNavigationHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val detail = destination is Destination.EventDetail
+    val managing = destination is Destination.ManageEvent
+    val detail = destination is Destination.EventDetail || managing
     val notifications = destination == Destination.Notifications
-    val title = if (detail) R.string.detail_title else SportMateTab.entries.firstOrNull { it.destination == destination }
+    val title = if (managing) R.string.activity_manage else if (detail) R.string.detail_title else SportMateTab.entries.firstOrNull { it.destination == destination }
         ?.labelRes ?: R.string.nav_notifications
     TopAppBar(
         modifier = modifier,

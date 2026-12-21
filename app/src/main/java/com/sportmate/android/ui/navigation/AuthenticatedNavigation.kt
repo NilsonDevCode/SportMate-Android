@@ -13,6 +13,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.sportmate.android.domain.model.CitizenBo
 import com.sportmate.android.ui.activity.ActivityScreen
+import com.sportmate.android.ui.activity.manage.ManageEventScreen
 import com.sportmate.android.ui.create.CreateEventScreen
 import com.sportmate.android.ui.eventdetail.EventDetailScreen
 import com.sportmate.android.ui.explore.ExploreScreen
@@ -48,22 +49,29 @@ fun AuthenticatedNavigation(
         if (backStack.lastOrNull() != target) backStack.add(target)
     }
 
+    val openManage: (String) -> Unit = { eventId ->
+        val target = Destination.ManageEvent(eventId)
+        if (backStack.lastOrNull() != target) backStack.add(target)
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            SportMateNavigationHeader(
-                destination = current,
-                onNotifications = {
-                    if (current != Destination.Notifications && current !is Destination.EventDetail) {
-                        backStack.add(Destination.Notifications)
-                    }
-                },
-                onBack = navigateBack,
-            )
+            if (current !is Destination.ManageEvent) {
+                SportMateNavigationHeader(
+                    destination = current,
+                    onNotifications = {
+                        if (current != Destination.Notifications && current !is Destination.EventDetail) {
+                            backStack.add(Destination.Notifications)
+                        }
+                    },
+                    onBack = navigateBack,
+                )
+            }
         },
         bottomBar = {
-            if (current != Destination.Notifications && current !is Destination.EventDetail) {
+            if (current != Destination.Notifications && current !is Destination.EventDetail && current !is Destination.ManageEvent) {
                 SportMateBottomBar(selected = current, onSelect = openTab)
             }
         },
@@ -82,7 +90,7 @@ fun AuthenticatedNavigation(
                 }
                 entry<Destination.Explore> { ExploreScreen(onEvent = openEvent) }
                 entry<Destination.CreateEvent> { CreateEventScreen() }
-                entry<Destination.Activity> { ActivityScreen() }
+                entry<Destination.Activity> { ActivityScreen(onEvent = openEvent, onManage = openManage) }
                 entry<Destination.Profile> {
                     ProfileScreen(
                         firstName = citizen.firstName,
@@ -92,6 +100,9 @@ fun AuthenticatedNavigation(
                 }
                 entry<Destination.EventDetail> { destination ->
                     EventDetailScreen(eventId = destination.eventId)
+                }
+                entry<Destination.ManageEvent> { destination ->
+                    ManageEventScreen(eventId = destination.eventId, onBack = navigateBack)
                 }
                 entry<Destination.Notifications> { NotificationsScreen() }
             },
