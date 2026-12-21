@@ -4,9 +4,11 @@ import com.sportmate.android.domain.model.EventBo
 import com.sportmate.android.domain.model.NetworkFailure
 
 data class CreateEventSubmission(
-    val isSubmitting: Boolean = false,
+    val result: CreateEventResult = CreateEventResult.Idle,
     val validationError: Int? = null,
     val error: NetworkFailure.Kind? = null,
-    val outcomeUncertain: Boolean = false,
-    val createdEvent: EventBo? = null,
-)
+) {
+    val isSubmitting: Boolean get() = result == CreateEventResult.Submitting
+    val outcomeUncertain: Boolean get() = result == CreateEventResult.Uncertain
+    val createdEvent: EventBo? get() = (result as? CreateEventResult.Created)?.event
+}

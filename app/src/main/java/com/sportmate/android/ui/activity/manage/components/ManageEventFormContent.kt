@@ -17,16 +17,17 @@ import com.sportmate.android.core.components.SportMateFormError
 import com.sportmate.android.core.components.SportMatePrimaryButton
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.LocationBo
+import com.sportmate.android.domain.model.MAINLAND_EVENT_ZONE
 import com.sportmate.android.ui.activity.manage.ManageEventUiState
-import com.sportmate.android.ui.create.components.CreateEventFields
-import com.sportmate.android.ui.create.components.SportMateDateTimeField
-import com.sportmate.android.ui.create.form.CreateEventForm
+import com.sportmate.android.ui.eventform.EventForm
+import com.sportmate.android.ui.eventform.components.EventFormFields
+import com.sportmate.android.ui.eventform.components.SportMateDateTimeField
 import com.sportmate.android.ui.session.messages.messageRes
 
 @Composable
 internal fun ManageEventFormContent(
     state: ManageEventUiState,
-    onFields: (CreateEventForm) -> Unit,
+    onFields: (EventForm) -> Unit,
     onChangeReason: (String) -> Unit,
     onCancellationReason: (String) -> Unit,
     onSearch: (Boolean) -> Unit,
@@ -41,11 +42,16 @@ internal fun ManageEventFormContent(
     val event = state.event
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_m))) {
         event?.let { Text(stringResource(R.string.manage_current_capacity, it.occupiedPlaces, it.capacity), style = MaterialTheme.typography.bodyMedium) }
-        CreateEventFields(fields, onFields)
+        EventFormFields(fields, onFields)
         ManageEventSportField(fields.sport ?: state.sports.firstOrNull { it.id == event?.sportId }, state.sports,
             { onFields(fields.copy(sport = it)) })
         ManageEventLocationField(state, onFields, onSearch, onSelect)
-        SportMateDateTimeField(fields.startsAt, { onFields(fields.copy(startsAt = it)) })
+        SportMateDateTimeField(
+            value = fields.startsAt,
+            onValueChange = { onFields(fields.copy(startsAt = it)) },
+            zoneId = fields.location?.zoneId ?: event?.location?.zoneId ?: MAINLAND_EVENT_ZONE,
+            enabled = event != null && (fields.location != null || fields.locationQuery.isBlank()),
+        )
         OutlinedTextField(value = state.draft.changeReason, onValueChange = onChangeReason,
             label = { Text(stringResource(R.string.manage_change_reason)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
         Text(stringResource(R.string.manage_change_hint), style = MaterialTheme.typography.bodySmall)

@@ -13,11 +13,15 @@ import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.RegistrationBo
 import com.sportmate.android.domain.model.SessionState
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import okhttp3.Protocol
 import okhttp3.Request
@@ -212,6 +216,132 @@ class AuthRepositoryImplTest {
         }
         assertEquals(1, calls)
         assertEquals(0, fixture.api.refreshCalls)
+    }
+
+    @Test
+    fun twoReadsCanOverlapAndShareOnlyOneRefresh() = runTest {
+        val fixture = Fixture(stored = oldPair())
+        fixture.repository.restoreSession()
+        withContext(Dispatchers.IO) {
+            withTimeout(10_000L) {
+                val bothStarted = CompletableDeferred<Unit>()
+                val oldCalls = AtomicInteger()
+                val newCalls = AtomicInteger()
+                suspend fun read() = fixture.repository.readAuthenticated { header ->
+                    if (header == "Bearer old-access") {
+                        if (oldCalls.incrementAndGet() == 2) bothStarted.complete(Unit)
+                        bothStarted.await()
+                        throw HttpException(Response.error<Unit>(401, "{}".toResponseBody()))
+                    }
+                    newCalls.incrementAndGet()
+                    header
+                }
+                val first = async { read() }
+                val second = async { read() }
+                assertEquals("Bearer fresh-access", first.await())
+                assertEquals("Bearer fresh-access", second.await())
+                assertEquals(2, oldCalls.get())
+                assertEquals(2, newCalls.get())
+                assertEquals(1, fixture.api.refreshCalls)
+            }
+        }
+    }
+
+    @Test
+    fun oldReadCannotPublishAfterLogoutAndLoginEvenForSameCitizen() = runTest {
+        val fixture = Fixture(stored = oldPair())
+        fixture.repository.restoreSession()
+        withContext(Dispatchers.IO) {
+            withTimeout(10_000L) {
+                val entered = CompletableDeferred<Unit>()
+                val release = CompletableDeferred<Unit>()
+                val first = async {
+                    try {
+                        fixture.repository.readAuthenticated {
+                            entered.complete(Unit)
+                            release.await()
+                            "obsolete response"
+                        }
+                        null
+                    } catch (failure: NetworkFailure) {
+                        failure.kind
+                    }
+                }
+                entered.await()
+                fixture.repository.logout()
+                fixture.repository.login(NEW_EMAIL, NEW_PASSWORD)
+                release.complete(Unit)
+                assertEquals(NetworkFailure.Kind.UNAUTHORIZED, first.await())
+                assertTrue(fixture.repository.session.value is SessionState.Authenticated)
+                assertEquals(0, fixture.api.refreshCalls)
+            }
+        }
+    }
+
+    @Test
+    fun lateUnauthorizedDoesNotRotateNewSession() = runTest {
+        val fixture = Fixture(stored = oldPair())
+        fixture.repository.restoreSession()
+        withContext(Dispatchers.IO) {
+            withTimeout(10_000L) {
+                val entered = CompletableDeferred<Unit>()
+                val release = CompletableDeferred<Unit>()
+                val read = async {
+                    try {
+                        fixture.repository.readAuthenticated<Unit> {
+                            entered.complete(Unit)
+                            release.await()
+                            throw HttpException(Response.error<Unit>(401, "{}".toResponseBody()))
+                        }
+                        null
+                    } catch (failure: NetworkFailure) {
+                        failure.kind
+                    }
+                }
+                entered.await()
+                fixture.repository.logout()
+                fixture.repository.login(NEW_EMAIL, NEW_PASSWORD)
+                release.complete(Unit)
+                assertEquals(NetworkFailure.Kind.UNAUTHORIZED, read.await())
+                assertEquals(0, fixture.api.refreshCalls)
+                assertTrue(fixture.repository.session.value is SessionState.Authenticated)
+            }
+        }
+    }
+
+    @Test
+    fun cancellingDispatchedWriteDoesNotInterruptOrReplayIt() = runTest {
+        val fixture = Fixture(stored = oldPair())
+        fixture.repository.restoreSession()
+        withContext(Dispatchers.IO) {
+            withTimeout(10_000L) {
+                val started = CompletableDeferred<Unit>()
+                val release = CompletableDeferred<Unit>()
+                val completed = CompletableDeferred<Unit>()
+                val calls = AtomicInteger()
+                val writing = async {
+                    fixture.repository.writeAuthenticated {
+                        calls.incrementAndGet()
+                        started.complete(Unit)
+                        release.await()
+                        completed.complete(Unit)
+                    }
+                }
+                try {
+                    started.await()
+                    assertTrue(fixture.repository.mutationInProgress.value)
+                    writing.cancel()
+                    assertTrue(fixture.repository.mutationInProgress.value)
+                } finally {
+                    // Release the synthetic operation even if an assertion fails.
+                    release.complete(Unit)
+                }
+                writing.join()
+                completed.await()
+                assertEquals(1, calls.get())
+                assertEquals(false, fixture.repository.mutationInProgress.value)
+            }
+        }
     }
 
     private class Fixture(stored: AuthTokenResponseDto? = null) {

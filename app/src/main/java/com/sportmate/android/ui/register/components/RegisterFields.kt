@@ -9,10 +9,10 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import com.sportmate.android.R
 import com.sportmate.android.core.components.SportMatePasswordField
 import com.sportmate.android.core.components.SportMateTextField
 import com.sportmate.android.core.theme.SportMateTheme
-import com.sportmate.android.R
 import com.sportmate.android.ui.register.form.RegisterForm
 
 @Composable

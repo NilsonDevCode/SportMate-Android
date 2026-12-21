@@ -2,7 +2,9 @@ package com.sportmate.android.di
 
 import com.sportmate.android.data.local.SecureSessionStorage
 import com.sportmate.android.data.local.SessionStorage
+import com.sportmate.android.data.remote.AuthenticatedRequestExecutor
 import com.sportmate.android.data.repository.AccountRepositoryImpl
+import com.sportmate.android.data.repository.AccountSessionCoordinator
 import com.sportmate.android.data.repository.AuthRepositoryImpl
 import com.sportmate.android.data.repository.EventRepositoryImpl
 import com.sportmate.android.data.repository.GeographyRepositoryImpl
@@ -18,6 +20,7 @@ import com.sportmate.android.domain.repository.EventRepository
 import com.sportmate.android.domain.repository.GeographyRepository
 import com.sportmate.android.domain.repository.NotificationRepository
 import com.sportmate.android.domain.repository.RegistrationRepository
+import com.sportmate.android.domain.repository.SessionMutationMonitor
 import com.sportmate.android.domain.repository.SportRepository
 import com.sportmate.android.domain.repository.ThemeRepository
 import dagger.Binds
@@ -35,6 +38,15 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindAuthRepository(implementation: AuthRepositoryImpl): AuthRepository
+
+    @Binds
+    abstract fun bindAuthenticatedExecutor(implementation: AuthRepositoryImpl): AuthenticatedRequestExecutor
+
+    @Binds
+    abstract fun bindAccountSession(implementation: AuthRepositoryImpl): AccountSessionCoordinator
+
+    @Binds
+    abstract fun bindSessionMutationMonitor(implementation: AuthRepositoryImpl): SessionMutationMonitor
 
     @Binds
     @Singleton

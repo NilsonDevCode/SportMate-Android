@@ -8,7 +8,7 @@ import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.domain.model.SportBo
 import com.sportmate.android.domain.model.SportCategory
-import com.sportmate.android.ui.create.form.CreateEventForm
+import com.sportmate.android.ui.eventform.EventForm
 import kotlin.time.Instant
 
 internal object CreateEventTestFixtures {
@@ -16,7 +16,7 @@ internal object CreateEventTestFixtures {
     val start = Instant.parse("2099-01-15T17:00:00Z")
     val sport = SportBo(1L, "FOOTBALL", "Football", SportCategory.TEAM_SPORTS, "Team sports")
     val location = LocationBo(2L, "Elche", 3L, "Elche", "Alicante", listOf("03201"))
-    val form = CreateEventForm(
+    val form = EventForm(
         title = "Football match",
         description = "Open sporting event",
         mapsUrl = "https://www.google.com/maps/search/?api=1&query=Elche",

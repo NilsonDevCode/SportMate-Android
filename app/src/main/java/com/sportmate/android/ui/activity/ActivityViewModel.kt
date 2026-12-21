@@ -1,6 +1,5 @@
 package com.sportmate.android.ui.activity
 
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sportmate.android.domain.model.EventBo
@@ -23,12 +22,15 @@ import com.sportmate.android.ui.activity.state.isOrganizerRegistration
 import com.sportmate.android.ui.activity.state.mergePage
 import com.sportmate.android.ui.activity.state.resolve
 import com.sportmate.android.ui.activity.state.toCollection
+import com.sportmate.android.ui.session.retry.RetryGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,11 +40,10 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 
 private const val OWN_PAGE_SIZE = 20
 private const val REGISTRATION_PAGE_SIZE = 10
-private const val NO_DELAY = 0L
+private const val DETAIL_CONCURRENCY = 4
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,7 +59,7 @@ class ActivityViewModel @Inject constructor(
     private val ownRequest = MutableStateFlow<ActivityPageRequest<EventBo>?>(null)
     private val registrationRequest = MutableStateFlow<ActivityPageRequest<ActivityRegistrationRow>?>(null)
     private val catalogRequest = MutableStateFlow<ActivityCatalogRequest?>(null)
-    private val retryDeadline = MutableStateFlow(NO_DELAY)
+    private val retryGate = RetryGate()
 
     private val own = ownRequest.flatMapLatest { request ->
         if (request == null) flowOf(ActivityPageResult<EventBo>()) else observeOwn(request)
@@ -75,16 +76,7 @@ class ActivityViewModel @Inject constructor(
     private val currentOwn = combine(ownRequest, own) { request, result -> result.resolve(request) }
     private val currentRegistrations = combine(registrationRequest, registrations) { request, result -> result.resolve(request) }
     private val currentPages = combine(currentOwn, currentRegistrations) { events, rows -> events to rows }
-    private val retryBlocked = retryDeadline.flatMapLatest { deadline ->
-        flow {
-            val remaining = remainingMillis(deadline)
-            emit(remaining > NO_DELAY)
-            if (remaining > NO_DELAY) {
-                delay(remaining)
-                emit(false)
-            }
-        }
-    }
+    private val retryBlocked = retryGate.blocked
 
     val uiState: StateFlow<ActivityUiState> = combine(
         section, currentPages, sports, session.session, retryBlocked,
@@ -150,9 +142,12 @@ class ActivityViewModel @Inject constructor(
         emit(initial)
         try {
             val page = getOwnRegistrations(request.page, REGISTRATION_PAGE_SIZE)
-            val rows = page.items.map { registration ->
-                currentCoroutineContext().ensureActive()
-                ActivityRegistrationRow(registration, findEvent(registration.eventId))
+            val rows = page.items.chunked(DETAIL_CONCURRENCY).flatMap { batch ->
+                coroutineScope {
+                    batch.map { registration ->
+                        async { ActivityRegistrationRow(registration, findEvent(registration.eventId)) }
+                    }.awaitAll()
+                }
             }
             currentCoroutineContext().ensureActive()
             val items = request.previous?.items.orEmpty().mergePage(rows) { it.registration.id }
@@ -184,15 +179,7 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
-    private fun blockRetry(failure: NetworkFailure) {
-        if (failure.retryAfterMillis <= NO_DELAY) return
-        val now = SystemClock.elapsedRealtime()
-        val deadline = now + failure.retryAfterMillis.coerceAtMost(Long.MAX_VALUE - now)
-        retryDeadline.update { maxOf(it, deadline) }
-    }
+    private fun blockRetry(failure: NetworkFailure) = retryGate.block(failure)
 
-    private fun remainingMillis(deadline: Long): Long = if (deadline == NO_DELAY) NO_DELAY else
-        (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(NO_DELAY)
-
-    private fun isRetryBlocked(): Boolean = remainingMillis(retryDeadline.value) > NO_DELAY
+    private fun isRetryBlocked(): Boolean = retryGate.isBlocked()
 }

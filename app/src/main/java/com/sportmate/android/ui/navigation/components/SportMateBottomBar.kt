@@ -26,6 +26,7 @@ fun SportMateBottomBar(
     selected: Destination,
     onSelect: (Destination) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     NavigationBar(
         modifier = modifier,
@@ -36,6 +37,7 @@ fun SportMateBottomBar(
             NavigationBarItem(
                 selected = selected == tab.destination,
                 onClick = { onSelect(tab.destination) },
+                enabled = enabled,
                 icon = {
                     if (create) {
                         Box(

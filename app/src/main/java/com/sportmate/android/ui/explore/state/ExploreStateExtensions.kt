@@ -2,6 +2,7 @@ package com.sportmate.android.ui.explore.state
 
 import com.sportmate.android.domain.model.EventPageBo
 import com.sportmate.android.domain.model.LocationSearchBo
+import com.sportmate.android.domain.model.mergeLatest
 import com.sportmate.android.ui.explore.ExploreUiState
 
 internal fun ExploreEventState.forRequest(request: ExploreEventRequest): ExploreEventState =
@@ -12,7 +13,7 @@ internal fun ExploreLocationState.forRequest(request: ExploreLocationRequest?): 
 
 internal fun EventPageBo.withPrevious(previous: EventPageBo?): EventPageBo =
     if (previous == null) this else copy(
-        events = (previous.events + events).distinctBy { it.id },
+        events = previous.events.mergeLatest(events) { it.id },
     )
 
 internal fun LocationSearchBo.withPrevious(previous: LocationSearchBo?): LocationSearchBo =

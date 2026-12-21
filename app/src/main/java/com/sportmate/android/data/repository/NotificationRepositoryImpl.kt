@@ -1,6 +1,7 @@
 package com.sportmate.android.data.repository
 
 import com.sportmate.android.data.mapper.toBo
+import com.sportmate.android.data.remote.AuthenticatedRequestExecutor
 import com.sportmate.android.data.remote.NotificationApiService
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.NotificationPageBo
@@ -12,7 +13,7 @@ import javax.inject.Singleton
 @Singleton
 class NotificationRepositoryImpl @Inject constructor(
     private val api: NotificationApiService,
-    private val auth: AuthRepositoryImpl,
+    private val auth: AuthenticatedRequestExecutor,
 ) : NotificationRepository {
     override suspend fun getNotifications(ownerId: String, page: Int, size: Int): NotificationPageBo =
         auth.readAuthenticated { authorization ->

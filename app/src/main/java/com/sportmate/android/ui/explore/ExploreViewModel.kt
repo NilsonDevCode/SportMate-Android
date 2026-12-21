@@ -1,6 +1,5 @@
 package com.sportmate.android.ui.explore
 
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sportmate.android.domain.model.EventFilterBo
@@ -18,11 +17,11 @@ import com.sportmate.android.ui.explore.state.ExploreLocationState
 import com.sportmate.android.ui.explore.state.forRequest
 import com.sportmate.android.ui.explore.state.toUiState
 import com.sportmate.android.ui.explore.state.withPrevious
+import com.sportmate.android.ui.session.retry.RetryGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,7 +36,6 @@ import kotlinx.coroutines.flow.update
 private const val FIRST_PAGE = 0
 private const val NEXT_PAGE_INCREMENT = 1
 private const val MIN_LOCATION_QUERY = 2
-private const val NO_DELAY = 0L
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,7 +49,7 @@ class ExploreViewModel @Inject constructor(
     private val form = MutableStateFlow(ExploreFormState())
     private val eventRequest = MutableStateFlow(ExploreEventRequest(EventFilterBo()))
     private val locationRequest = MutableStateFlow<ExploreLocationRequest?>(null)
-    private val retryDeadline = MutableStateFlow(NO_DELAY)
+    private val retryGate = RetryGate()
 
     private val events = eventRequest
         .flatMapLatest(::observeEvents)
@@ -80,16 +78,7 @@ class ExploreViewModel @Inject constructor(
         state.forRequest(request)
     }
 
-    private val retryBlocked = retryDeadline.flatMapLatest { deadline ->
-        flow {
-            val remaining = remainingMillis(deadline)
-            emit(remaining > NO_DELAY)
-            if (remaining > NO_DELAY) {
-                delay(remaining)
-                emit(false)
-            }
-        }
-    }
+    private val retryBlocked = retryGate.blocked
 
     val uiState: StateFlow<ExploreUiState> = combine(
         form,
@@ -229,16 +218,7 @@ class ExploreViewModel @Inject constructor(
         }
     }
 
-    private fun blockRetry(failure: NetworkFailure) {
-        if (failure.retryAfterMillis <= NO_DELAY) return
-        val now = SystemClock.elapsedRealtime()
-        val deadline = now + failure.retryAfterMillis.coerceAtMost(Long.MAX_VALUE - now)
-        retryDeadline.update { maxOf(it, deadline) }
-    }
+    private fun blockRetry(failure: NetworkFailure) = retryGate.block(failure)
 
-    private fun remainingMillis(deadline: Long): Long =
-        if (deadline == NO_DELAY) NO_DELAY
-        else (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(NO_DELAY)
-
-    private fun isRetryBlocked(): Boolean = remainingMillis(retryDeadline.value) > NO_DELAY
+    private fun isRetryBlocked(): Boolean = retryGate.isBlocked()
 }

@@ -1,6 +1,7 @@
 package com.sportmate.android.data.repository
 
 import com.sportmate.android.data.mapper.toBo
+import com.sportmate.android.data.remote.AuthenticatedRequestExecutor
 import com.sportmate.android.data.remote.SportApiService
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.SessionState
@@ -12,7 +13,7 @@ import kotlinx.coroutines.sync.withLock
 
 class SportRepositoryImpl @Inject constructor(
     private val api: SportApiService,
-    private val auth: AuthRepositoryImpl,
+    private val auth: AuthenticatedRequestExecutor,
 ) : SportRepository {
     private val mutex = Mutex()
     private var catalogue: List<SportBo>? = null

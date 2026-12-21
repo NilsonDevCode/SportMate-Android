@@ -1,7 +1,7 @@
 package com.sportmate.android.ui.register.form
 
-import com.sportmate.android.domain.model.AuthValidation
 import com.sportmate.android.R
+import com.sportmate.android.domain.model.AuthValidation
 
 internal fun RegisterForm.validationErrorRes(): Int? {
     val postal = postalCode.trim()

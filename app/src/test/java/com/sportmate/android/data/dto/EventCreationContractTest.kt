@@ -2,7 +2,7 @@ package com.sportmate.android.data.dto
 
 import com.sportmate.android.data.mapper.toDto
 import com.sportmate.android.ui.create.CreateEventTestFixtures
-import com.sportmate.android.ui.create.form.toBo
+import com.sportmate.android.ui.eventform.toBo
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull

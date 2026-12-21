@@ -24,13 +24,13 @@ import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.ui.activity.manage.ManageEventUiState
 import com.sportmate.android.ui.activity.manage.state.ManageEventAction
-import com.sportmate.android.ui.create.form.CreateEventForm
+import com.sportmate.android.ui.eventform.EventForm
 import com.sportmate.android.ui.session.messages.messageRes
 
 @Composable
 internal fun ManageEventContent(
     state: ManageEventUiState,
-    onFields: (CreateEventForm) -> Unit,
+    onFields: (EventForm) -> Unit,
     onChangeReason: (String) -> Unit,
     onCancellationReason: (String) -> Unit,
     onSearch: (Boolean) -> Unit,

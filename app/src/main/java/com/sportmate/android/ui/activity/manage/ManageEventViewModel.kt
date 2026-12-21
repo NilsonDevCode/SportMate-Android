@@ -1,6 +1,5 @@
 package com.sportmate.android.ui.activity.manage
 
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sportmate.android.domain.model.EventBo
@@ -25,14 +24,14 @@ import com.sportmate.android.ui.activity.manage.state.ManageEventLocationState
 import com.sportmate.android.ui.activity.manage.state.ManageEventSubmission
 import com.sportmate.android.ui.activity.manage.state.canManage
 import com.sportmate.android.ui.activity.manage.state.requiresReload
-import com.sportmate.android.ui.create.form.CreateEventForm
+import com.sportmate.android.ui.eventform.EventForm
+import com.sportmate.android.ui.session.retry.RetryGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -48,7 +47,6 @@ import kotlinx.coroutines.launch
 private const val FIRST_PAGE = 0
 private const val NEXT_PAGE_INCREMENT = 1
 private const val MIN_LOCATION_QUERY = 2
-private const val NO_DELAY = 0L
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -65,7 +63,7 @@ class ManageEventViewModel @Inject constructor(
     private val draft = MutableStateFlow(ManageEventDraft())
     private val locationRequest = MutableStateFlow<ManageEventLocationRequest?>(null)
     private val submission = MutableStateFlow(ManageEventSubmission())
-    private val retryDeadline = MutableStateFlow(NO_DELAY)
+    private val retryGate = RetryGate()
 
     private val loaded = request.flatMapLatest { current ->
         if (current == null) flowOf(ManageEventLoadState()) else observeEvent(current)
@@ -82,16 +80,7 @@ class ManageEventViewModel @Inject constructor(
             draft = fields, submission = operation,
         )
     }
-    private val retryBlocked = retryDeadline.flatMapLatest { deadline ->
-        flow {
-            val remaining = remainingMillis(deadline)
-            emit(remaining > NO_DELAY)
-            if (remaining > NO_DELAY) {
-                delay(remaining)
-                emit(false)
-            }
-        }
-    }
+    private val retryBlocked = retryGate.blocked
 
     val uiState: StateFlow<ManageEventUiState> = combine(editing, session.session, retryBlocked) { state, current, blocked ->
         state.copy(
@@ -111,7 +100,7 @@ class ManageEventViewModel @Inject constructor(
         request.value?.let { reload(it.eventId) }
     }
 
-    fun onFieldsChanged(fields: CreateEventForm) {
+    fun onFieldsChanged(fields: EventForm) {
         if (editableEvent() == null) return
         val locationChanged = fields.locationQuery != draft.value.fields.locationQuery
         if (locationChanged) locationRequest.value = null
@@ -249,15 +238,7 @@ class ManageEventViewModel @Inject constructor(
         submission.update { it.copy(validationError = null, error = null, confirmCancellation = false) }
     }
 
-    private fun blockRetry(failure: NetworkFailure) {
-        if (failure.retryAfterMillis <= NO_DELAY) return
-        val now = SystemClock.elapsedRealtime()
-        val deadline = now + failure.retryAfterMillis.coerceAtMost(Long.MAX_VALUE - now)
-        retryDeadline.update { maxOf(it, deadline) }
-    }
+    private fun blockRetry(failure: NetworkFailure) = retryGate.block(failure)
 
-    private fun remainingMillis(deadline: Long): Long = if (deadline == NO_DELAY) NO_DELAY else
-        (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(NO_DELAY)
-
-    private fun isRetryBlocked(): Boolean = remainingMillis(retryDeadline.value) > NO_DELAY
+    private fun isRetryBlocked(): Boolean = retryGate.isBlocked()
 }

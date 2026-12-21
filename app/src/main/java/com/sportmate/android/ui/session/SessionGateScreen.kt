@@ -1,7 +1,5 @@
 package com.sportmate.android.ui.session
 
-import com.sportmate.android.ui.session.messages.messageRes
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +22,7 @@ import com.sportmate.android.core.components.SportMateSecondaryButton
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.SessionState
+import com.sportmate.android.ui.session.messages.messageRes
 
 @Composable
 fun SessionGateScreen(

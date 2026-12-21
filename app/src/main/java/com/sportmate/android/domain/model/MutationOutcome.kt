@@ -1,6 +1,6 @@
 package com.sportmate.android.domain.model
 
-internal fun NetworkFailure.Kind.isAccountOutcomeUncertain(): Boolean = when (this) {
+internal fun NetworkFailure.Kind.isMutationOutcomeUncertain(): Boolean = when (this) {
     NetworkFailure.Kind.OFFLINE,
     NetworkFailure.Kind.TIMEOUT,
     NetworkFailure.Kind.CONNECTION,

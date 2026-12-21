@@ -30,6 +30,7 @@ import com.sportmate.android.domain.usecase.ReconfirmRegistrationUseCase
 import com.sportmate.android.domain.usecase.RegisterForEventUseCase
 import com.sportmate.android.domain.usecase.SessionUseCase
 import com.sportmate.android.ui.eventdetail.state.EventDetailAction
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -43,7 +44,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

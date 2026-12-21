@@ -6,9 +6,9 @@ import com.sportmate.android.R
 import com.sportmate.android.domain.model.AuthValidation
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.usecase.LoginUseCase
+import com.sportmate.android.ui.session.messages.messageRes
 import com.sportmate.android.ui.session.retry.AuthOperation
 import com.sportmate.android.ui.session.retry.RetryCountdown
-import com.sportmate.android.ui.session.messages.messageRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -24,4 +24,6 @@
     <string name="notifications_new_start">Nueva fecha (hora local): %1$s</string>
     <string name="notifications_cancelled_start">Fecha prevista (hora local): %1$s</string>
     <string name="notifications_reconfirm_hint">Abre el evento para revisar los cambios y reconfirmar tu asistencia si corresponde.</string>
+    <string name="notifications_device_zone">Horas en la zona del dispositivo. Consulta el detalle para ver la hora local del evento.</string>
+    <string name="notifications_preview_reason">Cambio de fecha por meteorología.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.sportmate.android.ui.create
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -15,6 +16,7 @@ fun CreateEventScreen(
     viewModel: CreateEventViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = state.submission.isSubmitting) { }
     CreateEventContent(
         uiState = state,
         onChange = viewModel::onFormChanged,

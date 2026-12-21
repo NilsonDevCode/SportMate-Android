@@ -1,8 +1,8 @@
-package com.sportmate.android.ui.create.form
+package com.sportmate.android.ui.eventform
 
 import com.sportmate.android.domain.model.EventCreationBo
 
-internal fun CreateEventForm.toBo(): EventCreationBo = EventCreationBo(
+internal fun EventForm.toBo(): EventCreationBo = EventCreationBo(
     sportId = requireNotNull(sport).id,
     municipalityId = requireNotNull(location).municipalityId,
     localityId = requireNotNull(requireNotNull(location).localityId),

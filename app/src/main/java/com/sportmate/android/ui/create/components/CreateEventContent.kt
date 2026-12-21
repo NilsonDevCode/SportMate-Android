@@ -21,14 +21,17 @@ import com.sportmate.android.core.components.SportMatePrimaryButton
 import com.sportmate.android.core.components.SportMateSecondaryButton
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.LocationBo
+import com.sportmate.android.domain.model.MAINLAND_EVENT_ZONE
 import com.sportmate.android.ui.create.CreateEventUiState
-import com.sportmate.android.ui.create.form.CreateEventForm
+import com.sportmate.android.ui.eventform.EventForm
+import com.sportmate.android.ui.eventform.components.EventFormFields
+import com.sportmate.android.ui.eventform.components.SportMateDateTimeField
 import com.sportmate.android.ui.session.messages.messageRes
 
 @Composable
 internal fun CreateEventContent(
     uiState: CreateEventUiState,
-    onChange: (CreateEventForm) -> Unit,
+    onChange: (EventForm) -> Unit,
     onSelectLocation: (LocationBo) -> Unit,
     onSearchLocations: (Boolean) -> Unit,
     onRetrySports: () -> Unit,
@@ -44,9 +47,10 @@ internal fun CreateEventContent(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_l)),
     ) {
         Text(stringResource(R.string.create_heading), style = MaterialTheme.typography.headlineLarge)
-        if (submission.createdEvent != null) {
+        val created = submission.createdEvent
+        if (created != null) {
             Text(stringResource(R.string.create_success), style = MaterialTheme.typography.titleLarge)
-            Text(submission.createdEvent.title)
+            Text(created.title)
             SportMatePrimaryButton(stringResource(R.string.create_another), onStartAnother, modifier = Modifier.fillMaxWidth())
         } else if (submission.outcomeUncertain) {
             SportMateFormError(R.string.create_uncertain_outcome)
@@ -55,12 +59,14 @@ internal fun CreateEventContent(
         } else if (submission.isSubmitting) {
             SportMateLoading(stringResource(R.string.create_publishing))
         } else {
-            CreateEventFields(uiState.form, onChange)
+            EventFormFields(uiState.form, onChange)
             CreateEventSportField(uiState, onChange, onRetrySports)
             CreateEventLocationField(uiState, onChange, onSearchLocations, onSelectLocation)
             SportMateDateTimeField(
                 value = uiState.form.startsAt,
                 onValueChange = { onChange(uiState.form.copy(startsAt = it)) },
+                zoneId = uiState.form.location?.zoneId ?: MAINLAND_EVENT_ZONE,
+                enabled = uiState.form.location != null,
             )
             submission.validationError?.let { SportMateFormError(it) }
             submission.error?.let { SportMateFormError(it.messageRes()) }

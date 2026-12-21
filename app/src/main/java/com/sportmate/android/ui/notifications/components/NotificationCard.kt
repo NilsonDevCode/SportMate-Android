@@ -14,9 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.sportmate.android.R
+import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.NotificationBo
 import com.sportmate.android.domain.model.NotificationType
+import com.sportmate.android.ui.notifications.components.preview.notificationPreview
 
 @Composable
 internal fun NotificationCard(
@@ -53,4 +56,10 @@ internal fun NotificationCard(
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NotificationCardPreview() {
+    SportMateTheme { NotificationCard(notificationPreview(), true, {}, {}) }
 }

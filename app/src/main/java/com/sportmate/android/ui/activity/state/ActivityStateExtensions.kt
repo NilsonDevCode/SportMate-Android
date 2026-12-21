@@ -3,6 +3,7 @@ package com.sportmate.android.ui.activity.state
 import com.sportmate.android.domain.model.EventBo
 import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.domain.model.RegistrationStatus
+import com.sportmate.android.domain.model.mergeLatest
 import kotlin.time.Instant
 
 internal fun EventBo.isHistorical(now: Instant): Boolean =
@@ -16,4 +17,4 @@ internal fun ActivityRegistrationRow.isOrganizerRegistration(citizenId: String?)
     citizenId != null && event?.organizerUserId == citizenId
 
 internal fun <T, K> List<T>.mergePage(next: List<T>, key: (T) -> K): List<T> =
-    (this + next).associateBy(key).values.toList()
+    mergeLatest(next, key)

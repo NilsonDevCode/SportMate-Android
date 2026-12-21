@@ -7,9 +7,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.sportmate.android.R
 import com.sportmate.android.core.components.SportMateFormError
 import com.sportmate.android.core.components.SportMateLoading
+import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.ui.notifications.NotificationsUiState
 import com.sportmate.android.ui.notifications.state.NotificationAction
 import com.sportmate.android.ui.notifications.state.NotificationLoadState
@@ -36,4 +38,10 @@ internal fun NotificationStatus(state: NotificationsUiState) {
             Text(stringResource(R.string.notifications_empty), style = MaterialTheme.typography.bodyLarge)
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NotificationStatusPreview() {
+    SportMateTheme { NotificationStatus(NotificationsUiState(loadState = NotificationLoadState.Empty)) }
 }

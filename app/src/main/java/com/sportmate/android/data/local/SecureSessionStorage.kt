@@ -30,11 +30,16 @@ private const val FORMAT_VERSION = 1
 private const val VERSION_BYTES = 4
 private const val TAG_BYTES = 16
 
-class SecureSessionStorage @Inject constructor(
-    @ApplicationContext context: Context,
+class SecureSessionStorage internal constructor(
+    path: File,
+    private val keyAlias: String,
     private val json: Json,
 ) : SessionStorage {
-    private val file = AtomicFile(File(context.noBackupFilesDir, FILE_NAME))
+    @Inject
+    constructor(@ApplicationContext context: Context, json: Json) :
+        this(File(context.noBackupFilesDir, FILE_NAME), KEY_ALIAS, json)
+
+    private val file = AtomicFile(path)
 
     override fun read(): AuthTokenResponseDto? {
         val encrypted = try {
@@ -47,7 +52,7 @@ class SecureSessionStorage @Inject constructor(
         require(buffer.int == FORMAT_VERSION)
         val iv = ByteArray(IV_BYTES).also { buffer.get(it) }
         val ciphertext = ByteArray(buffer.remaining()).also { buffer.get(it) }
-        val key = keyStore().getKey(KEY_ALIAS, null) as? SecretKey ?: error(MISSING_KEY_MESSAGE)
+        val key = keyStore().getKey(keyAlias, null) as? SecretKey ?: error(MISSING_KEY_MESSAGE)
         val cipher = Cipher.getInstance(CIPHER_TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, iv))
         val plaintext = cipher.doFinal(ciphertext)
@@ -88,18 +93,18 @@ class SecureSessionStorage @Inject constructor(
     override fun clear() {
         // Destroy the key before deleting the ciphertext; stale files cannot restore a session.
         val store = keyStore()
-        if (store.containsAlias(KEY_ALIAS)) store.deleteEntry(KEY_ALIAS)
-        check(!store.containsAlias(KEY_ALIAS))
+        if (store.containsAlias(keyAlias)) store.deleteEntry(keyAlias)
+        check(!store.containsAlias(keyAlias))
         file.delete()
     }
 
     private fun keyStore(): KeyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }
 
     private fun getOrCreateKey(): SecretKey {
-        val current = keyStore().getKey(KEY_ALIAS, null) as? SecretKey
+        val current = keyStore().getKey(keyAlias, null) as? SecretKey
         if (current != null) return current
         val specification = KeyGenParameterSpec.Builder(
-            KEY_ALIAS,
+            keyAlias,
             KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
         )
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)

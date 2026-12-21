@@ -1,6 +1,9 @@
-package com.sportmate.android.ui.create.form
+package com.sportmate.android.ui.eventform
 
 import com.sportmate.android.R
+import com.sportmate.android.domain.model.CANARY_EVENT_ZONE
+import com.sportmate.android.domain.model.MAINLAND_EVENT_ZONE
+import com.sportmate.android.domain.model.spanishEventZone
 import com.sportmate.android.ui.create.CreateEventTestFixtures
 import java.util.TimeZone
 import kotlin.time.Instant
@@ -8,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class CreateEventFormTest {
+class EventFormTest {
     private val form = CreateEventTestFixtures.form
     private val now = CreateEventTestFixtures.now
 
@@ -84,6 +87,32 @@ class CreateEventFormTest {
     fun rejectsNonexistentLocalTimeDuringSpringTransition() {
         val date = Instant.parse("2027-03-28T00:00:00Z").toEpochMilliseconds()
         assertNull(eventStartInstant(date, 2, 30, TimeZone.getTimeZone("Europe/Madrid")))
+    }
+
+    @Test
+    fun canaryAndMainlandRepresentDifferentInstantsForSameCivilHour() {
+        val date = Instant.parse("2027-01-15T00:00:00Z").toEpochMilliseconds()
+        assertEquals(Instant.parse("2027-01-15T18:30:00Z"), eventStartInstant(date, 18, 30, TimeZone.getTimeZone(CANARY_EVENT_ZONE)))
+        assertEquals(Instant.parse("2027-01-15T17:30:00Z"), eventStartInstant(date, 18, 30, TimeZone.getTimeZone(MAINLAND_EVENT_ZONE)))
+    }
+
+    @Test
+    fun rejectsAmbiguousAutumnTimeInBothZones() {
+        val date = Instant.parse("2027-10-31T00:00:00Z").toEpochMilliseconds()
+        assertNull(eventStartInstant(date, 2, 30, TimeZone.getTimeZone(MAINLAND_EVENT_ZONE)))
+        assertNull(eventStartInstant(date, 1, 30, TimeZone.getTimeZone(CANARY_EVENT_ZONE)))
+    }
+
+    @Test
+    fun spanishGeographyDeterminesEventZoneNotDeviceZone() {
+        assertEquals(CANARY_EVENT_ZONE, spanishEventZone("Canarias"))
+        assertEquals(MAINLAND_EVENT_ZONE, spanishEventZone("Comunitat Valenciana"))
+    }
+
+    @Test
+    fun invalidHourIsNotNormalizedIntoAnotherDate() {
+        val date = Instant.parse("2027-01-15T00:00:00Z").toEpochMilliseconds()
+        assertNull(eventStartInstant(date, 24, 0, TimeZone.getTimeZone(MAINLAND_EVENT_ZONE)))
     }
 
     @Test

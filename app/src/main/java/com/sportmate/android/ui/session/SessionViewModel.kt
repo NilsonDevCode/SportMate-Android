@@ -3,6 +3,7 @@ package com.sportmate.android.ui.session
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sportmate.android.domain.model.SessionState
+import com.sportmate.android.domain.usecase.ObserveSessionMutationUseCase
 import com.sportmate.android.domain.usecase.SessionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -16,11 +17,14 @@ import kotlinx.coroutines.launch
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 @HiltViewModel
-class SessionViewModel @Inject constructor(private val auth: SessionUseCase) : ViewModel() {
+class SessionViewModel @Inject constructor(
+    private val auth: SessionUseCase,
+    mutation: ObserveSessionMutationUseCase,
+) : ViewModel() {
     private val operation = MutableStateFlow(false)
 
-    val uiState: StateFlow<SessionUiState> = combine(auth.session, operation) { session, working ->
-        SessionUiState(session = session, isWorking = working)
+    val uiState: StateFlow<SessionUiState> = combine(auth.session, operation, mutation.inProgress) { session, working, mutating ->
+        SessionUiState(session = session, isWorking = working || mutating)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),

@@ -2,6 +2,7 @@ package com.sportmate.android.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -25,12 +26,14 @@ fun SportMateNavigation(
             onNoticeHandled = viewModel::onNoticeHandled,
             modifier = modifier,
         )
-        is SessionState.Authenticated -> AuthenticatedNavigation(
-            citizen = session.citizen,
-            isWorking = state.isWorking,
-            onLogout = viewModel::onLogout,
-            modifier = modifier,
-        )
+        is SessionState.Authenticated -> key(session.citizen.id) {
+            AuthenticatedNavigation(
+                citizen = session.citizen,
+                isWorking = state.isWorking,
+                onLogout = viewModel::onLogout,
+                modifier = modifier,
+            )
+        }
         SessionState.Restoring, is SessionState.Unavailable -> SessionGateScreen(
             uiState = state,
             onRetry = viewModel::onRetry,

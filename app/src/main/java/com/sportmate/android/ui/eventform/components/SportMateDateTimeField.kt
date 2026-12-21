@@ -1,4 +1,4 @@
-package com.sportmate.android.ui.create.components
+package com.sportmate.android.ui.eventform.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,8 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.sportmate.android.R
 import com.sportmate.android.core.theme.SportMateTheme
-import com.sportmate.android.ui.create.form.datePickerMillis
-import com.sportmate.android.ui.create.form.eventStartInstant
+import com.sportmate.android.domain.model.MAINLAND_EVENT_ZONE
+import com.sportmate.android.ui.eventform.datePickerMillis
+import com.sportmate.android.ui.eventform.eventStartInstant
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -39,23 +40,26 @@ internal fun SportMateDateTimeField(
     value: Instant?,
     onValueChange: (Instant?) -> Unit,
     modifier: Modifier = Modifier,
+    zoneId: String = MAINLAND_EVENT_ZONE,
+    enabled: Boolean = true,
 ) {
-    val zone = remember { TimeZone.getDefault() }
-    var showDate by rememberSaveable { mutableStateOf(false) }
-    var chosenDate by rememberSaveable { mutableStateOf<Long?>(null) }
-    var invalidTime by rememberSaveable { mutableStateOf(false) }
+    val zone = remember(zoneId) { TimeZone.getTimeZone(zoneId) }
+    var showDate by rememberSaveable(zoneId) { mutableStateOf(false) }
+    var chosenDate by rememberSaveable(zoneId) { mutableStateOf<Long?>(null) }
+    var invalidTime by rememberSaveable(zoneId) { mutableStateOf(false) }
     val display = value?.let {
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).apply { timeZone = zone }.format(Date(it.toEpochMilliseconds()))
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xs))) {
         Text(stringResource(R.string.create_start_zone, zone.id))
-        OutlinedButton(onClick = { showDate = true; invalidTime = false }, modifier = Modifier.fillMaxWidth()) {
+        if (value != null) Text(stringResource(R.string.create_zone_change_hint))
+        OutlinedButton(onClick = { showDate = true; invalidTime = false }, modifier = Modifier.fillMaxWidth(), enabled = enabled) {
             Text(display ?: stringResource(R.string.create_choose_start))
         }
         if (value != null) TextButton(onClick = { onValueChange(null) }) { Text(stringResource(R.string.date_clear)) }
         if (invalidTime) Text(stringResource(R.string.create_invalid_local_time))
     }
-    if (showDate) {
+    if (showDate && enabled) {
         val date = rememberDatePickerState(initialSelectedDateMillis = value?.let { datePickerMillis(it, zone) })
         DatePickerDialog(
             onDismissRequest = { showDate = false },
@@ -67,7 +71,7 @@ internal fun SportMateDateTimeField(
             dismissButton = { TextButton(onClick = { showDate = false }) { Text(stringResource(R.string.date_cancel)) } },
         ) { DatePicker(state = date) }
     }
-    chosenDate?.let { date ->
+    chosenDate?.takeIf { enabled }?.let { date ->
         val initial = remember(value, zone) { Calendar.getInstance(zone).apply { value?.let { timeInMillis = it.toEpochMilliseconds() } } }
         val time = rememberTimePickerState(initialHour = initial.get(Calendar.HOUR_OF_DAY), initialMinute = initial.get(Calendar.MINUTE), is24Hour = true)
         AlertDialog(

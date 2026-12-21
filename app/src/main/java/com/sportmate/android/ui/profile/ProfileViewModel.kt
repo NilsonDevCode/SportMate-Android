@@ -1,6 +1,5 @@
 package com.sportmate.android.ui.profile
 
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sportmate.android.domain.model.CitizenBo
@@ -8,7 +7,7 @@ import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.SessionState
 import com.sportmate.android.domain.model.ThemePreference
-import com.sportmate.android.domain.model.isAccountOutcomeUncertain
+import com.sportmate.android.domain.model.isMutationOutcomeUncertain
 import com.sportmate.android.domain.usecase.ChangePasswordUseCase
 import com.sportmate.android.domain.usecase.DeleteAccountUseCase
 import com.sportmate.android.domain.usecase.RefreshProfileUseCase
@@ -38,11 +37,11 @@ import com.sportmate.android.ui.profile.state.matches
 import com.sportmate.android.ui.profile.state.residenceKey
 import com.sportmate.android.ui.profile.state.resolveLocationState
 import com.sportmate.android.ui.profile.state.successMessage
+import com.sportmate.android.ui.session.retry.RetryGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -60,7 +59,6 @@ import kotlinx.coroutines.launch
 private const val FIRST_PAGE = 0
 private const val NEXT_PAGE_INCREMENT = 1
 private const val MIN_LOCATION_QUERY = 2
-private const val NO_DELAY = 0L
 private const val EMPTY_TEXT = ""
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
@@ -79,7 +77,7 @@ class ProfileViewModel @Inject constructor(
     private val submission = MutableStateFlow(ProfileSubmission())
     private val locationRequest = MutableStateFlow<ProfileLocationRequest?>(null)
     private val knownResidence = MutableStateFlow<LocationBo?>(null)
-    private val retryDeadline = MutableStateFlow(NO_DELAY)
+    private val retryGate = RetryGate()
 
     private val citizen = session.session.map { (it as? SessionState.Authenticated)?.citizen }.distinctUntilChanged()
     private val residence = combine(citizen.map { it?.residenceKey() }.distinctUntilChanged(), knownResidence) { key, known ->
@@ -94,16 +92,7 @@ class ProfileViewModel @Inject constructor(
         if (request == null) flowOf(ProfileLocationState()) else observeLocations(request)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ProfileLocationState())
     private val currentLocations = combine(locationRequest, locations, ::resolveLocationState)
-    private val retryBlocked = retryDeadline.flatMapLatest { deadline ->
-        flow {
-            val remaining = remainingMillis(deadline)
-            emit(remaining > NO_DELAY)
-            if (remaining > NO_DELAY) {
-                delay(remaining)
-                emit(false)
-            }
-        }
-    }
+    private val retryBlocked = retryGate.blocked
 
     val uiState: StateFlow<ProfileUiState> = combine(
         identity, draft, currentLocations, submission, retryBlocked,
@@ -319,7 +308,7 @@ class ProfileViewModel @Inject constructor(
                 blockRetry(failure)
                 submission.value = ProfileSubmission(
                     errorRes = operation.errorMessage(failure),
-                    needsReload = needsReload || (operation == ProfileOperation.UPDATE && failure.kind.isAccountOutcomeUncertain()),
+                    needsReload = needsReload || (operation == ProfileOperation.UPDATE && failure.kind.isMutationOutcomeUncertain()),
                 )
             } finally {
                 submission.update { if (it.operation == operation) it.copy(operation = ProfileOperation.IDLE) else it }
@@ -340,15 +329,7 @@ class ProfileViewModel @Inject constructor(
 
     private fun canEdit(): Boolean = currentCitizen() != null && !submission.value.isWorking && !submission.value.needsReload
 
-    private fun blockRetry(failure: NetworkFailure) {
-        if (failure.retryAfterMillis <= NO_DELAY) return
-        val now = SystemClock.elapsedRealtime()
-        val deadline = now + failure.retryAfterMillis.coerceAtMost(Long.MAX_VALUE - now)
-        retryDeadline.update { maxOf(it, deadline) }
-    }
+    private fun blockRetry(failure: NetworkFailure) = retryGate.block(failure)
 
-    private fun remainingMillis(deadline: Long): Long = if (deadline == NO_DELAY) NO_DELAY else
-        (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(NO_DELAY)
-
-    private fun isRetryBlocked(): Boolean = remainingMillis(retryDeadline.value) > NO_DELAY
+    private fun isRetryBlocked(): Boolean = retryGate.isBlocked()
 }

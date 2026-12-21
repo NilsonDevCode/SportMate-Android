@@ -25,6 +25,7 @@ fun SportMateNavigationHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     unreadCount: Long? = null,
+    enabled: Boolean = true,
 ) {
     val managing = destination is Destination.ManageEvent
     val detail = destination is Destination.EventDetail || managing
@@ -36,14 +37,14 @@ fun SportMateNavigationHeader(
         title = { Text(stringResource(title)) },
         navigationIcon = {
             if (notifications || detail) {
-                IconButton(onClick = onBack) {
+                IconButton(onClick = onBack, enabled = enabled) {
                     Icon(painterResource(R.drawable.ic_nav_back), stringResource(R.string.nav_back))
                 }
             }
         },
         actions = {
             if (!notifications && !detail) {
-                NotificationBell(unreadCount = unreadCount, onClick = onNotifications)
+                NotificationBell(unreadCount = unreadCount, onClick = onNotifications, enabled = enabled)
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

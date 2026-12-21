@@ -1,6 +1,7 @@
 package com.sportmate.android.data.repository
 
 import com.sportmate.android.data.mapper.toBo
+import com.sportmate.android.data.remote.AuthenticatedRequestExecutor
 import com.sportmate.android.data.remote.RegistrationApiService
 import com.sportmate.android.domain.model.EventRegistrationBo
 import com.sportmate.android.domain.model.OwnRegistrationPageBo
@@ -9,7 +10,7 @@ import javax.inject.Inject
 
 class RegistrationRepositoryImpl @Inject constructor(
     private val api: RegistrationApiService,
-    private val auth: AuthRepositoryImpl,
+    private val auth: AuthenticatedRequestExecutor,
 ) : RegistrationRepository {
     override suspend fun getOwnRegistrations(page: Int, size: Int): OwnRegistrationPageBo =
         auth.readAuthenticated { authorization ->

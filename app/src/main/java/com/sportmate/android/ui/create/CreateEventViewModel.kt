@@ -1,28 +1,30 @@
 package com.sportmate.android.ui.create
 
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sportmate.android.domain.model.CreationAttempt
 import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.domain.model.NetworkFailure
+import com.sportmate.android.domain.model.isMutationOutcomeUncertain
 import com.sportmate.android.domain.usecase.CreateEventUseCase
 import com.sportmate.android.domain.usecase.GetSportsUseCase
 import com.sportmate.android.domain.usecase.SearchLocationsUseCase
-import com.sportmate.android.ui.create.form.CreateEventForm
-import com.sportmate.android.ui.create.form.toBo
-import com.sportmate.android.ui.create.form.validationError
 import com.sportmate.android.ui.create.state.CreateEventCatalogRequest
 import com.sportmate.android.ui.create.state.CreateEventCatalogState
 import com.sportmate.android.ui.create.state.CreateEventLocationRequest
 import com.sportmate.android.ui.create.state.CreateEventLocationState
+import com.sportmate.android.ui.create.state.CreateEventResult
 import com.sportmate.android.ui.create.state.CreateEventSubmission
+import com.sportmate.android.ui.eventform.EventForm
+import com.sportmate.android.ui.eventform.toBo
+import com.sportmate.android.ui.eventform.validationError
+import com.sportmate.android.ui.session.retry.RetryGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,7 +40,6 @@ import kotlinx.coroutines.launch
 private const val FIRST_PAGE = 0
 private const val NEXT_PAGE_INCREMENT = 1
 private const val MIN_LOCATION_QUERY = 2
-private const val NO_DELAY = 0L
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,11 +49,19 @@ class CreateEventViewModel @Inject constructor(
     private val getSports: GetSportsUseCase,
     private val searchLocations: SearchLocationsUseCase,
 ) : ViewModel() {
-    private val form = MutableStateFlow(CreateEventForm())
+    private val form = MutableStateFlow(EventForm())
     private val submission = MutableStateFlow(CreateEventSubmission())
+    private val attempt = createEvent.attempt.stateIn(viewModelScope, SharingStarted.Eagerly, CreationAttempt.IDLE)
+    private val currentSubmission = combine(submission, attempt) { local, remote ->
+        when (remote) {
+            CreationAttempt.SENDING -> local.copy(result = CreateEventResult.Submitting)
+            CreationAttempt.UNCERTAIN -> local.copy(result = CreateEventResult.Uncertain)
+            CreationAttempt.IDLE -> local
+        }
+    }
     private val catalogRequest = MutableStateFlow(CreateEventCatalogRequest())
     private val locationRequest = MutableStateFlow<CreateEventLocationRequest?>(null)
-    private val retryDeadline = MutableStateFlow(NO_DELAY)
+    private val retryGate = RetryGate()
 
     private val catalog = catalogRequest.flatMapLatest(::observeCatalog).stateIn(
         viewModelScope, SharingStarted.Eagerly, CreateEventCatalogState(catalogRequest.value),
@@ -63,19 +72,10 @@ class CreateEventViewModel @Inject constructor(
 
     private val currentCatalog = combine(catalogRequest, catalog, ::resolveCatalog)
     private val currentLocations = combine(locationRequest, locations, ::resolveLocations)
-    private val retryBlocked = retryDeadline.flatMapLatest { deadline ->
-        flow {
-            val remaining = remainingMillis(deadline)
-            emit(remaining > NO_DELAY)
-            if (remaining > NO_DELAY) {
-                delay(remaining)
-                emit(false)
-            }
-        }
-    }
+    private val retryBlocked = retryGate.blocked
 
     val uiState: StateFlow<CreateEventUiState> = combine(
-        form, currentCatalog, currentLocations, submission, retryBlocked,
+        form, currentCatalog, currentLocations, currentSubmission, retryBlocked,
     ) { fields, sports, search, operation, blocked ->
         CreateEventUiState(
             form = fields,
@@ -92,7 +92,7 @@ class CreateEventViewModel @Inject constructor(
         viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), CreateEventUiState(),
     )
 
-    fun onFormChanged(fields: CreateEventForm) {
+    fun onFormChanged(fields: EventForm) {
         if (!canEdit()) return
         val locationChanged = fields.locationQuery != form.value.locationQuery
         if (locationChanged) locationRequest.value = null
@@ -135,33 +135,35 @@ class CreateEventViewModel @Inject constructor(
             return
         }
         val event = fields.toBo()
-        submission.value = CreateEventSubmission(isSubmitting = true)
+        submission.value = CreateEventSubmission(result = CreateEventResult.Submitting)
         locationRequest.value = null
         viewModelScope.launch {
             try {
                 val created = createEvent(event)
-                submission.value = CreateEventSubmission(createdEvent = created)
+                submission.value = CreateEventSubmission(result = CreateEventResult.Created(created))
             } catch (cancelled: CancellationException) {
-                submission.value = CreateEventSubmission(outcomeUncertain = true)
+                submission.value = CreateEventSubmission(result = CreateEventResult.Uncertain)
                 throw cancelled
             } catch (failure: NetworkFailure) {
                 blockRetry(failure)
                 submission.value = CreateEventSubmission(
                     error = failure.kind,
-                    outcomeUncertain = isUncertain(failure.kind),
+                    result = if (failure.kind.isMutationOutcomeUncertain()) CreateEventResult.Uncertain
+                    else CreateEventResult.Idle,
                 )
             }
         }
     }
 
     fun onAcknowledgeUncertainOutcome() {
-        if (!submission.value.outcomeUncertain) return
+        if (!submission.value.outcomeUncertain && attempt.value != CreationAttempt.UNCERTAIN) return
+        createEvent.acknowledgeOutcome()
         submission.value = CreateEventSubmission()
     }
 
     fun onStartAnotherEvent() {
         if (submission.value.createdEvent == null) return
-        form.value = CreateEventForm()
+        form.value = EventForm()
         locationRequest.value = null
         submission.value = CreateEventSubmission()
     }
@@ -206,26 +208,10 @@ class CreateEventViewModel @Inject constructor(
         if (state.request === request) state else CreateEventLocationState(request)
 
     private fun canEdit(): Boolean = submission.value.let {
-        !it.isSubmitting && !it.outcomeUncertain && it.createdEvent == null
+        !it.isSubmitting && !it.outcomeUncertain && it.createdEvent == null && attempt.value == CreationAttempt.IDLE
     }
 
-    private fun isUncertain(kind: NetworkFailure.Kind): Boolean = when (kind) {
-        NetworkFailure.Kind.OFFLINE, NetworkFailure.Kind.TIMEOUT, NetworkFailure.Kind.CONNECTION,
-        NetworkFailure.Kind.SERIALIZATION, NetworkFailure.Kind.SERVER, NetworkFailure.Kind.STORAGE,
-        NetworkFailure.Kind.UNEXPECTED -> true
-        else -> false
-    }
+    private fun blockRetry(failure: NetworkFailure) = retryGate.block(failure)
 
-    private fun blockRetry(failure: NetworkFailure) {
-        if (failure.retryAfterMillis <= NO_DELAY) return
-        val now = SystemClock.elapsedRealtime()
-        val deadline = now + failure.retryAfterMillis.coerceAtMost(Long.MAX_VALUE - now)
-        retryDeadline.update { maxOf(it, deadline) }
-    }
-
-    private fun remainingMillis(deadline: Long): Long =
-        if (deadline == NO_DELAY) NO_DELAY
-        else (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(NO_DELAY)
-
-    private fun isRetryBlocked(): Boolean = remainingMillis(retryDeadline.value) > NO_DELAY
+    private fun isRetryBlocked(): Boolean = retryGate.isBlocked()
 }

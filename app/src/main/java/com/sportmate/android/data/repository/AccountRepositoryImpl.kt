@@ -12,7 +12,7 @@ import javax.inject.Inject
 
 class AccountRepositoryImpl @Inject constructor(
     private val api: AccountApiService,
-    private val auth: AuthRepositoryImpl,
+    private val auth: AccountSessionCoordinator,
 ) : AccountRepository {
     override suspend fun refreshProfile(): CitizenBo = auth.refreshOwnProfile()
 

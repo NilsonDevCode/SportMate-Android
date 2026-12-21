@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.sportmate.android.R
+import com.sportmate.android.domain.model.CreationAttempt
 import com.sportmate.android.domain.model.EventBo
 import com.sportmate.android.domain.model.EventCreationBo
 import com.sportmate.android.domain.model.LocationSearchBo
@@ -16,11 +17,12 @@ import com.sportmate.android.domain.repository.SportRepository
 import com.sportmate.android.domain.usecase.CreateEventUseCase
 import com.sportmate.android.domain.usecase.GetSportsUseCase
 import com.sportmate.android.domain.usecase.SearchLocationsUseCase
-import com.sportmate.android.ui.create.form.toBo
+import com.sportmate.android.ui.eventform.toBo
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -140,6 +142,21 @@ class CreateEventViewModelTest {
         }
     }
 
+    @Test
+    fun restoredUncertainAttemptBlocksCreationUntilAcknowledged() = runTest {
+        withModel { model, backend ->
+            backend.creationAttempt.value = CreationAttempt.UNCERTAIN
+            runCurrent()
+            assertTrue(model.uiState.value.submission.outcomeUncertain)
+            model.onSubmit()
+            runCurrent()
+            assertTrue(backend.writes.isEmpty())
+            model.onAcknowledgeUncertainOutcome()
+            runCurrent()
+            assertFalse(model.uiState.value.submission.outcomeUncertain)
+        }
+    }
+
     private suspend fun TestScope.withModel(block: suspend TestScope.(CreateEventViewModel, FakeBackend) -> Unit) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
@@ -163,6 +180,8 @@ class CreateEventViewModelTest {
     }
 
     private class FakeBackend : EventCreationRepository, SportRepository, GeographyRepository {
+        override val creationAttempt = MutableStateFlow(CreationAttempt.IDLE)
+        override fun acknowledgeCreationOutcome() { creationAttempt.value = CreationAttempt.IDLE }
         val writes = mutableListOf<EventCreationBo>()
         val queries = mutableListOf<String>()
         var release: CompletableDeferred<Unit>? = null

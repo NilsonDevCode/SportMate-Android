@@ -13,20 +13,20 @@ import com.sportmate.android.ui.register.form.validationErrorRes
 import com.sportmate.android.ui.register.form.withField
 import com.sportmate.android.ui.register.form.withLocationQuery
 import com.sportmate.android.ui.register.form.withSelectedLocation
-import com.sportmate.android.ui.session.retry.AuthOperation
 import com.sportmate.android.ui.session.messages.messageRes
+import com.sportmate.android.ui.session.retry.AuthOperation
 import com.sportmate.android.ui.session.retry.RetryCountdown
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 private const val FIRST_PAGE = 0

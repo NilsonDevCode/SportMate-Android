@@ -1,4 +1,4 @@
-package com.sportmate.android.ui.create.form
+package com.sportmate.android.ui.eventform
 
 import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.domain.model.SportBo
@@ -6,7 +6,7 @@ import kotlin.time.Instant
 
 private const val EMPTY_TEXT = ""
 
-data class CreateEventForm(
+data class EventForm(
     val title: String = EMPTY_TEXT,
     val description: String = EMPTY_TEXT,
     val mapsUrl: String = EMPTY_TEXT,

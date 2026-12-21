@@ -17,7 +17,7 @@ import com.sportmate.android.core.components.SportMateTextField
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.ui.create.CreateEventUiState
-import com.sportmate.android.ui.create.form.CreateEventForm
+import com.sportmate.android.ui.eventform.EventForm
 import com.sportmate.android.ui.session.messages.messageRes
 
 private const val MIN_QUERY_LENGTH = 2
@@ -25,7 +25,7 @@ private const val MIN_QUERY_LENGTH = 2
 @Composable
 internal fun CreateEventLocationField(
     uiState: CreateEventUiState,
-    onChange: (CreateEventForm) -> Unit,
+    onChange: (EventForm) -> Unit,
     onSearch: (Boolean) -> Unit,
     onSelect: (LocationBo) -> Unit,
     modifier: Modifier = Modifier,

@@ -7,4 +7,5 @@ data class LocationBo(
     val localityName: String?,
     val provinceName: String,
     val postalCodes: List<String>,
+    val zoneId: String = MAINLAND_EVENT_ZONE,
 )

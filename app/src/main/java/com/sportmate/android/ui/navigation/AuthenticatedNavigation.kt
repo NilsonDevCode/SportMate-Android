@@ -1,5 +1,6 @@
 package com.sportmate.android.ui.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -51,11 +52,12 @@ fun AuthenticatedNavigation(
             notificationsViewModel.syncWhileForeground(inboxVisible = current == Destination.Notifications)
         }
     }
+    BackHandler(enabled = isWorking) { }
     val navigateBack: () -> Unit = {
-        if (backStack.size > ROOT_STACK_SIZE) backStack.removeLastOrNull()
+        if (!isWorking && backStack.size > ROOT_STACK_SIZE) backStack.removeLastOrNull()
     }
     val openTab: (Destination) -> Unit = { target ->
-        if (current != target) {
+        if (!isWorking && current != target) {
             while (backStack.size > ROOT_STACK_SIZE) backStack.removeLastOrNull()
             if (target != Destination.Home) backStack.add(target)
         }
@@ -63,12 +65,12 @@ fun AuthenticatedNavigation(
 
     val openEvent: (String) -> Unit = { eventId ->
         val target = Destination.EventDetail(eventId)
-        if (backStack.lastOrNull() != target) backStack.add(target)
+        if (!isWorking && backStack.lastOrNull() != target) backStack.add(target)
     }
 
     val openManage: (String) -> Unit = { eventId ->
         val target = Destination.ManageEvent(eventId)
-        if (backStack.lastOrNull() != target) backStack.add(target)
+        if (!isWorking && backStack.lastOrNull() != target) backStack.add(target)
     }
 
     Scaffold(
@@ -80,17 +82,18 @@ fun AuthenticatedNavigation(
                     destination = current,
                     unreadCount = notificationState.unreadCount.takeIf { notificationState.ownerId == citizen.id },
                     onNotifications = {
-                        if (current != Destination.Notifications && current !is Destination.EventDetail) {
+                        if (!isWorking && current != Destination.Notifications && current !is Destination.EventDetail) {
                             backStack.add(Destination.Notifications)
                         }
                     },
                     onBack = navigateBack,
+                    enabled = !isWorking,
                 )
             }
         },
         bottomBar = {
             if (current != Destination.Notifications && current !is Destination.EventDetail && current !is Destination.ManageEvent) {
-                SportMateBottomBar(selected = current, onSelect = openTab)
+                SportMateBottomBar(selected = current, onSelect = openTab, enabled = !isWorking)
             }
         },
     ) { padding ->

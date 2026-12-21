@@ -1,4 +1,4 @@
-package com.sportmate.android.ui.create.components
+package com.sportmate.android.ui.eventform.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,7 +29,7 @@ private const val EMPTY_QUERY = ""
 private val DIACRITICS = Regex("\\p{M}+")
 
 @Composable
-internal fun CreateEventSportDialog(
+internal fun EventSportDialog(
     sports: List<SportBo>,
     onSelect: (SportBo) -> Unit,
     onDismiss: () -> Unit,
@@ -60,6 +60,6 @@ private fun String.normalizedSearch(): String = Normalizer.normalize(trim(), Nor
 
 @Preview(showBackground = true)
 @Composable
-private fun CreateEventSportDialogPreview() {
-    SportMateTheme { CreateEventSportDialog(emptyList(), {}, {}) }
+private fun EventSportDialogPreview() {
+    SportMateTheme { EventSportDialog(emptyList(), {}, {}) }
 }

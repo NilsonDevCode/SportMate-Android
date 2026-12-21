@@ -1,9 +1,7 @@
 package com.sportmate.android.ui.session
 
-import com.sportmate.android.ui.session.retry.RetryCountdown
-
 import com.sportmate.android.ui.session.retry.AuthOperation
-
+import com.sportmate.android.ui.session.retry.RetryCountdown
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take

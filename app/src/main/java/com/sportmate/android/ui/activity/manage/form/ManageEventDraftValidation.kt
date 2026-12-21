@@ -2,7 +2,7 @@ package com.sportmate.android.ui.activity.manage.form
 
 import com.sportmate.android.R
 import com.sportmate.android.domain.model.EventBo
-import com.sportmate.android.ui.create.form.validationError
+import com.sportmate.android.ui.eventform.validationError
 import kotlin.time.Instant
 
 private const val MAX_REASON_LENGTH = 500

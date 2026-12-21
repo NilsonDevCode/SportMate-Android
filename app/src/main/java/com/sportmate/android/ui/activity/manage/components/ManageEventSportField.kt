@@ -14,7 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.sportmate.android.R
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.SportBo
-import com.sportmate.android.ui.create.components.CreateEventSportDialog
+import com.sportmate.android.ui.eventform.components.EventSportDialog
 
 @Composable
 internal fun ManageEventSportField(
@@ -27,7 +27,7 @@ internal fun ManageEventSportField(
     OutlinedButton(onClick = { showPicker = true }, enabled = sports.isNotEmpty(), modifier = modifier.fillMaxWidth()) {
         Text(selected?.name ?: stringResource(R.string.manage_keep_sport))
     }
-    if (showPicker) CreateEventSportDialog(sports, { onSelect(it); showPicker = false }, { showPicker = false })
+    if (showPicker) EventSportDialog(sports, { onSelect(it); showPicker = false }, { showPicker = false })
 }
 
 @Preview(showBackground = true)

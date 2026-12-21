@@ -21,8 +21,9 @@
     <string name="create_location_help">Selecciona una localidad de los resultados.</string>
     <string name="create_loading_locations">Buscando localidades…</string>
     <string name="create_no_localities">No hay localidades seleccionables en esta página.</string>
-    <string name="create_start_zone">Fecha y hora en la zona del dispositivo: %1$s</string>
+    <string name="create_start_zone">Fecha y hora en la zona del evento: %1$s</string>
     <string name="create_choose_start">Seleccionar fecha y hora</string>
     <string name="create_choose_time">Seleccionar hora</string>
-    <string name="create_invalid_local_time">Esa hora no existe en la zona horaria seleccionada. Elige otra.</string>
+    <string name="create_invalid_local_time">Esa hora no existe o es ambigua por el cambio horario. Elige otra.</string>
+    <string name="create_zone_change_hint">Si cambias la ubicación a otra zona horaria, revisa la hora mostrada del evento.</string>
 </resources>

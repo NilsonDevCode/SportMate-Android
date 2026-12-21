@@ -1,6 +1,5 @@
 package com.sportmate.android.ui.eventdetail
 
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sportmate.android.domain.model.EventRegistrationBo
@@ -19,12 +18,12 @@ import com.sportmate.android.ui.eventdetail.state.EventDetailResult
 import com.sportmate.android.ui.eventdetail.state.canPerform
 import com.sportmate.android.ui.eventdetail.state.initialState
 import com.sportmate.android.ui.eventdetail.state.resolve
+import com.sportmate.android.ui.session.retry.RetryGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,7 +33,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 
 private const val FIRST_PAGE = 0
 private const val NEXT_PAGE_INCREMENT = 1
@@ -54,7 +52,7 @@ class EventDetailViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val request = MutableStateFlow<EventDetailRequest?>(null)
-    private val retryDeadline = MutableStateFlow(NO_DELAY)
+    private val retryGate = RetryGate()
 
     private val results = request.flatMapLatest { current ->
         if (current == null) flowOf(EventDetailResult()) else observeDetail(current)
@@ -64,16 +62,7 @@ class EventDetailViewModel @Inject constructor(
         initialValue = EventDetailResult(),
     )
 
-    private val retryBlocked = retryDeadline.flatMapLatest { deadline ->
-        flow {
-            val remaining = remainingMillis(deadline)
-            emit(remaining > NO_DELAY)
-            if (remaining > NO_DELAY) {
-                delay(remaining)
-                emit(false)
-            }
-        }
-    }
+    private val retryBlocked = retryGate.blocked
 
     val uiState: StateFlow<EventDetailUiState> = combine(
         request,
@@ -224,16 +213,7 @@ class EventDetailViewModel @Inject constructor(
         }
     }
 
-    private fun blockRetry(failure: NetworkFailure) {
-        if (failure.retryAfterMillis <= NO_DELAY) return
-        val now = SystemClock.elapsedRealtime()
-        val deadline = now + failure.retryAfterMillis.coerceAtMost(Long.MAX_VALUE - now)
-        retryDeadline.update { maxOf(it, deadline) }
-    }
+    private fun blockRetry(failure: NetworkFailure) = retryGate.block(failure)
 
-    private fun remainingMillis(deadline: Long): Long =
-        if (deadline == NO_DELAY) NO_DELAY
-        else (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(NO_DELAY)
-
-    private fun isRetryBlocked(): Boolean = remainingMillis(retryDeadline.value) > NO_DELAY
+    private fun isRetryBlocked(): Boolean = retryGate.isBlocked()
 }

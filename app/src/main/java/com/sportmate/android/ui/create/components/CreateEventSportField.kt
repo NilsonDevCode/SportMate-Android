@@ -20,13 +20,14 @@ import com.sportmate.android.core.components.SportMateFormError
 import com.sportmate.android.core.components.SportMateLoading
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.ui.create.CreateEventUiState
-import com.sportmate.android.ui.create.form.CreateEventForm
+import com.sportmate.android.ui.eventform.EventForm
+import com.sportmate.android.ui.eventform.components.EventSportDialog
 import com.sportmate.android.ui.session.messages.messageRes
 
 @Composable
 internal fun CreateEventSportField(
     uiState: CreateEventUiState,
-    onChange: (CreateEventForm) -> Unit,
+    onChange: (EventForm) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -42,7 +43,7 @@ internal fun CreateEventSportField(
         }
     }
     if (showPicker) {
-        CreateEventSportDialog(
+        EventSportDialog(
             sports = uiState.sports,
             onSelect = { sport -> onChange(uiState.form.copy(sport = sport)); showPicker = false },
             onDismiss = { showPicker = false },

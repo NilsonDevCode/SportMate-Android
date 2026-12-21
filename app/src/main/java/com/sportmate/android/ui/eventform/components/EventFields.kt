@@ -1,4 +1,4 @@
-package com.sportmate.android.ui.create.components
+package com.sportmate.android.ui.eventform.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,14 +15,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.sportmate.android.R
 import com.sportmate.android.core.components.SportMateTextField
 import com.sportmate.android.core.theme.SportMateTheme
-import com.sportmate.android.ui.create.form.CreateEventForm
+import com.sportmate.android.ui.eventform.EventForm
 
 private const val DESCRIPTION_MIN_LINES = 4
 
 @Composable
-internal fun CreateEventFields(
-    form: CreateEventForm,
-    onChange: (CreateEventForm) -> Unit,
+internal fun EventFormFields(
+    form: EventForm,
+    onChange: (EventForm) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_s))) {
@@ -43,6 +43,6 @@ internal fun CreateEventFields(
 
 @Preview(showBackground = true)
 @Composable
-private fun CreateEventFieldsPreview() {
-    SportMateTheme { CreateEventFields(CreateEventForm(), {}) }
+private fun EventFormFieldsPreview() {
+    SportMateTheme { EventFormFields(EventForm(), {}) }
 }
