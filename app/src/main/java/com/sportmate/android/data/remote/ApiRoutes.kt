@@ -38,4 +38,7 @@ internal object ApiRoutes {
 
     const val OWN_EVENTS = EVENTS + "/mine"
     const val EVENT_CANCELLATION = EVENT_DETAIL + "/cancellation"
+
+    const val CHANGE_PASSWORD = PROFILE + "/change-password"
+    const val DELETE_ACCOUNT = PROFILE + "/deletion"
 }

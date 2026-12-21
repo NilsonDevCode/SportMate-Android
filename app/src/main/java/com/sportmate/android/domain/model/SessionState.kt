@@ -11,5 +11,8 @@ sealed interface SessionState {
         REMOTE_LOGOUT_UNCONFIRMED,
         NOT_CITIZEN,
         STORAGE_ERROR,
+        PASSWORD_CHANGED,
+        ACCOUNT_DELETED,
+        ACCOUNT_CHANGE_UNCERTAIN,
     }
 }

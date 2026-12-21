@@ -1,54 +1,33 @@
 package com.sportmate.android.ui.profile
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.sportmate.android.R
-import androidx.compose.foundation.layout.fillMaxWidth
-import com.sportmate.android.core.components.SportMateLoading
-import com.sportmate.android.core.components.SportMateSecondaryButton
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sportmate.android.core.theme.SportMateTheme
+import com.sportmate.android.ui.profile.components.ProfileContent
+import com.sportmate.android.ui.profile.state.ProfileAction
+import com.sportmate.android.ui.profile.state.ProfileEditor
 
 @Composable
 fun ProfileScreen(
-    firstName: String,
     isWorking: Boolean,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: ProfileViewModel = hiltViewModel(),
 ) {
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(dimensionResource(R.dimen.screen_horizontal_padding)),
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_l)),
-    ) {
-        Text(
-            text = firstName,
-            style = MaterialTheme.typography.headlineLarge,
-        )
-        if (isWorking) SportMateLoading(text = stringResource(R.string.auth_loading))
-        SportMateSecondaryButton(
-            text = stringResource(R.string.session_logout),
-            onClick = onLogout,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !isWorking,
-        )
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = state.draft.editor != ProfileEditor.NONE || state.submission.isWorking || isWorking) {
+        if (!state.submission.isWorking && !isWorking) viewModel.onAction(ProfileAction.CloseEditor)
     }
+    ProfileContent(state, isWorking, viewModel::onAction, onLogout, modifier)
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun ProfileScreenPreview() {
-    SportMateTheme {
-        ProfileScreen(firstName = stringResource(R.string.preview_first_name), isWorking = false, onLogout = {})
-    }
+    SportMateTheme { ProfileContent(ProfileUiState(), false, {}, {}) }
 }

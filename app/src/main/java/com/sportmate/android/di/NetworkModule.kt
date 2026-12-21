@@ -2,6 +2,7 @@ package com.sportmate.android.di
 
 import android.content.Context
 import com.sportmate.android.R
+import com.sportmate.android.data.remote.AccountApiService
 import com.sportmate.android.data.remote.AuthApiService
 import com.sportmate.android.data.remote.EventApiService
 import com.sportmate.android.data.remote.GeographyApiService
@@ -83,4 +84,8 @@ object NetworkModule {
     @Singleton
     fun provideRegistrationApiService(retrofit: Retrofit): RegistrationApiService =
         retrofit.create(RegistrationApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAccountApi(retrofit: Retrofit): AccountApiService = retrofit.create(AccountApiService::class.java)
 }

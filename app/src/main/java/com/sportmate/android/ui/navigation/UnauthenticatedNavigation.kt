@@ -30,7 +30,10 @@ fun UnauthenticatedNavigation(
 
     LaunchedEffect(notice) {
         if (notice != null) {
-            if (notice == SessionState.Notice.SIGN_IN_AGAIN) {
+            if (notice == SessionState.Notice.SIGN_IN_AGAIN ||
+                notice == SessionState.Notice.PASSWORD_CHANGED ||
+                notice == SessionState.Notice.ACCOUNT_CHANGE_UNCERTAIN
+            ) {
                 backStack.clear()
                 backStack.add(Destination.Welcome)
                 backStack.add(Destination.Login)

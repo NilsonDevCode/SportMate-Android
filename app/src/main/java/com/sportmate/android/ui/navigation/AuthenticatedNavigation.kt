@@ -93,7 +93,6 @@ fun AuthenticatedNavigation(
                 entry<Destination.Activity> { ActivityScreen(onEvent = openEvent, onManage = openManage) }
                 entry<Destination.Profile> {
                     ProfileScreen(
-                        firstName = citizen.firstName,
                         isWorking = isWorking,
                         onLogout = onLogout,
                     )

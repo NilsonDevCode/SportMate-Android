@@ -4,8 +4,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-
-private const val DEFAULT_DARK_THEME = true
+import com.sportmate.android.domain.model.DEFAULT_DARK_THEME
 
 @Composable
 fun SportMateTheme(

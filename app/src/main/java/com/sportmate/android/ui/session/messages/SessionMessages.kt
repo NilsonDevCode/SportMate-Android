@@ -25,4 +25,7 @@ internal fun SessionState.Notice.messageRes(): Int = when (this) {
     SessionState.Notice.REMOTE_LOGOUT_UNCONFIRMED -> R.string.session_remote_logout_unconfirmed
     SessionState.Notice.NOT_CITIZEN -> R.string.session_not_citizen
     SessionState.Notice.STORAGE_ERROR -> R.string.auth_error_storage
+    SessionState.Notice.PASSWORD_CHANGED -> R.string.profile_password_changed
+    SessionState.Notice.ACCOUNT_DELETED -> R.string.profile_account_deleted
+    SessionState.Notice.ACCOUNT_CHANGE_UNCERTAIN -> R.string.profile_account_uncertain
 }
