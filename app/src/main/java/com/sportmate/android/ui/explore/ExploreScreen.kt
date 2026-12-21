@@ -11,6 +11,7 @@ import com.sportmate.android.ui.explore.components.ExploreContent
 
 @Composable
 fun ExploreScreen(
+    onEvent: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
@@ -24,6 +25,7 @@ fun ExploreScreen(
         onClear = viewModel::onClear,
         onRetry = viewModel::onRetry,
         onLoadMore = viewModel::onLoadMore,
+        onEvent = onEvent,
         modifier = modifier,
     )
 }
@@ -31,5 +33,5 @@ fun ExploreScreen(
 @Preview(showBackground = true)
 @Composable
 private fun ExploreScreenPreview() {
-    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}) }
+    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}, {}) }
 }

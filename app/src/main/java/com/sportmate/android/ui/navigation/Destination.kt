@@ -31,4 +31,6 @@ sealed interface Destination : NavKey {
 
     @Serializable
     data object Notifications : Destination
+    @Serializable
+    data class EventDetail(val eventId: String) : Destination
 }

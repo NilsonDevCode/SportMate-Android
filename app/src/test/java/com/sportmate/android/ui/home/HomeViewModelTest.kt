@@ -98,6 +98,8 @@ class HomeViewModelTest {
     }
 
     private class FakeEvents : EventRepository {
+        override suspend fun getEvent(eventId: String): com.sportmate.android.domain.model.EventBo = error("Detail is not used by discovery tests.")
+
         val calls = mutableListOf<Pair<EventFilterBo, Int>>()
         var suspendMunicipality: Long? = null
         var cancelled = false

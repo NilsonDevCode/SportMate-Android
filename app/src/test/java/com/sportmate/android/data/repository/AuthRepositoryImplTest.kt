@@ -162,6 +162,24 @@ class AuthRepositoryImplTest {
     }
 
     @Test
+    fun authenticatedWriteIsNotReplayedAfterUnauthorized() = runTest {
+        val fixture = Fixture(stored = oldPair())
+        fixture.repository.restoreSession()
+        val headers = mutableListOf<String>()
+        try {
+            fixture.repository.writeAuthenticated<Unit> { header ->
+                headers.add(header)
+                throw HttpException(Response.error<Unit>(401, "{}".toResponseBody()))
+            }
+            fail("Expected unauthorized failure")
+        } catch (failure: NetworkFailure) {
+            assertEquals(NetworkFailure.Kind.UNAUTHORIZED, failure.kind)
+        }
+        assertEquals(listOf("Bearer old-access"), headers)
+        assertEquals(1, fixture.api.refreshCalls)
+    }
+
+    @Test
     fun authenticatedReadRotatesAndRetriesOnlyOnce() = runTest {
         val fixture = Fixture(stored = oldPair())
         fixture.repository.restoreSession()

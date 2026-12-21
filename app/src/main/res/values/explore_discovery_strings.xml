@@ -13,8 +13,8 @@
     <string name="explore_no_locations">No se han encontrado ubicaciones.</string>
     <string name="explore_location_label">%1$s · %2$s · %3$s</string>
     <string name="explore_postal">Código postal</string>
-    <string name="explore_from">Desde (AAAA-MM-DD, UTC)</string>
-    <string name="explore_to">Hasta (fecha excluida, AAAA-MM-DD, UTC)</string>
+    <string name="explore_from">Desde (UTC)</string>
+    <string name="explore_to">Hasta (día no incluido, UTC)</string>
     <string name="explore_available">Solo con plazas disponibles</string>
     <string name="explore_apply">Buscar eventos</string>
     <string name="explore_clear">Limpiar filtros</string>

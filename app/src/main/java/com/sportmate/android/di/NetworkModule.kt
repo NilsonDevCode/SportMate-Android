@@ -6,6 +6,7 @@ import com.sportmate.android.data.remote.AuthApiService
 import com.sportmate.android.data.remote.EventApiService
 import com.sportmate.android.data.remote.GeographyApiService
 import com.sportmate.android.data.remote.OneShotRequestInterceptor
+import com.sportmate.android.data.remote.RegistrationApiService
 import com.sportmate.android.data.remote.SportApiService
 import dagger.Module
 import dagger.Provides
@@ -78,4 +79,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideEventApi(retrofit: Retrofit): EventApiService = retrofit.create(EventApiService::class.java)
+    @Provides
+    @Singleton
+    fun provideRegistrationApiService(retrofit: Retrofit): RegistrationApiService =
+        retrofit.create(RegistrationApiService::class.java)
 }

@@ -28,4 +28,11 @@ internal object ApiRoutes {
     const val TO = "to"
     const val AVAILABLE_ONLY = "availableOnly"
     const val TEXT = "text"
+    const val EVENT_ID = "eventId"
+    const val REVISION = "revision"
+    const val EVENT_DETAIL = EVENTS + "/{" + EVENT_ID + "}"
+    const val EVENT_REGISTRATIONS = EVENT_DETAIL + "/registrations"
+    const val EVENT_OWN_REGISTRATION = EVENT_REGISTRATIONS + "/me"
+    const val EVENT_RECONFIRMATION = EVENT_OWN_REGISTRATION + "/reconfirmation"
+    const val OWN_REGISTRATIONS = API + "registrations/me"
 }

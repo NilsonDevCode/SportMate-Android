@@ -17,6 +17,7 @@ import com.sportmate.android.ui.home.components.HomeContent
 fun HomeScreen(
     citizen: CitizenBo,
     onExplore: () -> Unit,
+    onEvent: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -30,6 +31,7 @@ fun HomeScreen(
         onExplore = onExplore,
         onRefresh = viewModel::onRefresh,
         onLoadMore = viewModel::onLoadMore,
+        onEvent = onEvent,
         modifier = modifier,
     )
 }
@@ -44,6 +46,7 @@ private fun HomeScreenPreview() {
             onExplore = {},
             onRefresh = {},
             onLoadMore = {},
+            onEvent = {},
         )
     }
 }

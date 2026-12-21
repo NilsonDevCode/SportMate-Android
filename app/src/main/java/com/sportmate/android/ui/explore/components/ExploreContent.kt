@@ -34,6 +34,7 @@ internal fun ExploreContent(
     onClear: () -> Unit,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
+    onEvent: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val page = uiState.page
@@ -56,7 +57,7 @@ internal fun ExploreContent(
             page != null -> {
                 if (page.events.isEmpty()) item { EventsEmptyContent() }
                 items(page.events, key = { it.id }) { event ->
-                    SportMateEventCard(event, sports[event.sportId]?.name)
+                    SportMateEventCard(event, sports[event.sportId]?.name, onClick = { onEvent(event.id) })
                 }
                 if (page.hasMore) item {
                     if (uiState.isLoadingMore) SportMateLoading(text = stringResource(R.string.home_loading_events))
@@ -76,5 +77,5 @@ internal fun ExploreContent(
 @Preview(showBackground = true)
 @Composable
 private fun ExploreContentPreview() {
-    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}) }
+    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}, {}) }
 }

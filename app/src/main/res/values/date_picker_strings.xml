@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="date_select">Seleccionar fecha</string>
+    <string name="date_clear">Quitar</string>
+    <string name="date_confirm">Aceptar</string>
+    <string name="date_cancel">Cancelar</string>
+</resources>

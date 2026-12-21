@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.sportmate.android.R
+import com.sportmate.android.core.components.SportMateDateField
 import com.sportmate.android.core.components.SportMateFormError
 import com.sportmate.android.core.components.SportMatePrimaryButton
 import com.sportmate.android.core.components.SportMateTextField
@@ -66,8 +67,16 @@ internal fun ExploreFilterContent(
             )
             ExploreLocationFilter(uiState, { onChange(filters.copy(locationQuery = it)) }, onSearchLocation, onSelectLocation)
             SportMateTextField(filters.postalCode, stringResource(R.string.explore_postal), { onChange(filters.copy(postalCode = it)) }, keyboardType = KeyboardType.Number)
-            SportMateTextField(filters.from, stringResource(R.string.explore_from), { onChange(filters.copy(from = it)) })
-            SportMateTextField(filters.to, stringResource(R.string.explore_to), { onChange(filters.copy(to = it)) })
+            SportMateDateField(
+                value = filters.from,
+                label = stringResource(R.string.explore_from),
+                onValueChange = { onChange(filters.copy(from = it)) },
+            )
+            SportMateDateField(
+                value = filters.to,
+                label = stringResource(R.string.explore_to),
+                onValueChange = { onChange(filters.copy(to = it)) },
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = filters.availableOnly, onCheckedChange = { onChange(filters.copy(availableOnly = it)) })
                 Text(stringResource(R.string.explore_available))

@@ -208,6 +208,33 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    internal suspend fun <T> writeAuthenticated(
+        request: suspend (String) -> T,
+    ): T = serialized {
+        var pair = requireAuthenticatedPair()
+        val expired = try {
+            minOf(
+                Instant.parse(pair.accessTokenExpiresAt),
+                Instant.parse(pair.refreshTokenExpiresAt),
+            ) <= Clock.System.now()
+        } catch (_: IllegalArgumentException) {
+            true
+        }
+        if (expired) {
+            validate(pair, allowRefresh = true)
+            pair = requireAuthenticatedPair()
+        }
+        try {
+            network.call { request("${ApiRoutes.BEARER} ${pair.accessToken}") }
+        } catch (failure: NetworkFailure) {
+            if (failure.kind == NetworkFailure.Kind.UNAUTHORIZED) {
+                rotate(pair)
+            }
+            // Never replay a mutation automatically, even after renewing the session.
+            throw failure
+        }
+    }
+
     private fun requireAuthenticatedPair(): AuthTokenResponseDto {
         val state = session.value
         if (state is SessionState.Unavailable) throw NetworkFailure(state.reason)

@@ -1,8 +1,10 @@
 package com.sportmate.android.data.remote
 
+import com.sportmate.android.data.dto.EventDto
 import com.sportmate.android.data.dto.EventPageDto
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface EventApiService {
@@ -24,4 +26,10 @@ interface EventApiService {
         @Query(ApiRoutes.PAGE) page: Int,
         @Query(ApiRoutes.SIZE) size: Int,
     ): EventPageDto
+
+    @GET(ApiRoutes.EVENT_DETAIL)
+    suspend fun getEvent(
+        @Header(ApiRoutes.AUTHORIZATION) authorization: String,
+        @Path(ApiRoutes.EVENT_ID) eventId: String,
+    ): EventDto
 }

@@ -14,6 +14,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.sportmate.android.domain.model.CitizenBo
 import com.sportmate.android.ui.activity.ActivityScreen
 import com.sportmate.android.ui.create.CreateEventScreen
+import com.sportmate.android.ui.eventdetail.EventDetailScreen
 import com.sportmate.android.ui.explore.ExploreScreen
 import com.sportmate.android.ui.home.HomeScreen
 import com.sportmate.android.ui.navigation.components.SportMateBottomBar
@@ -42,6 +43,11 @@ fun AuthenticatedNavigation(
         }
     }
 
+    val openEvent: (String) -> Unit = { eventId ->
+        val target = Destination.EventDetail(eventId)
+        if (backStack.lastOrNull() != target) backStack.add(target)
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -49,7 +55,7 @@ fun AuthenticatedNavigation(
             SportMateNavigationHeader(
                 destination = current,
                 onNotifications = {
-                    if (current != Destination.Notifications) {
+                    if (current != Destination.Notifications && current !is Destination.EventDetail) {
                         backStack.add(Destination.Notifications)
                     }
                 },
@@ -57,7 +63,7 @@ fun AuthenticatedNavigation(
             )
         },
         bottomBar = {
-            if (current != Destination.Notifications) {
+            if (current != Destination.Notifications && current !is Destination.EventDetail) {
                 SportMateBottomBar(selected = current, onSelect = openTab)
             }
         },
@@ -72,9 +78,9 @@ fun AuthenticatedNavigation(
             ),
             entryProvider = entryProvider {
                 entry<Destination.Home> {
-                    HomeScreen(citizen = citizen, onExplore = { openTab(Destination.Explore) })
+                    HomeScreen(citizen = citizen, onExplore = { openTab(Destination.Explore) }, onEvent = openEvent)
                 }
-                entry<Destination.Explore> { ExploreScreen() }
+                entry<Destination.Explore> { ExploreScreen(onEvent = openEvent) }
                 entry<Destination.CreateEvent> { CreateEventScreen() }
                 entry<Destination.Activity> { ActivityScreen() }
                 entry<Destination.Profile> {
@@ -83,6 +89,9 @@ fun AuthenticatedNavigation(
                         isWorking = isWorking,
                         onLogout = onLogout,
                     )
+                }
+                entry<Destination.EventDetail> { destination ->
+                    EventDetailScreen(eventId = destination.eventId)
                 }
                 entry<Destination.Notifications> { NotificationsScreen() }
             },

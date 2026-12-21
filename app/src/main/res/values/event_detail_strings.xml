@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_title">Detalle del evento</string>
+    <string name="detail_loading">Consultando evento…</string>
+    <string name="detail_description">Descripción</string>
+    <string name="detail_maps">Abrir ubicación en Google Maps</string>
+    <string name="detail_maps_unavailable">No se puede abrir esta ubicación.</string>
+    <string name="detail_register">Inscribirme</string>
+    <string name="detail_cancel">Cancelar inscripción</string>
+    <string name="detail_reconfirm">Confirmar asistencia</string>
+    <string name="detail_confirmed">Inscripción confirmada</string>
+    <string name="detail_cancelled">Inscripción cancelada</string>
+    <string name="detail_pending">Asistencia pendiente de reconfirmación</string>
+    <string name="detail_organizer">Eres el organizador de este evento.</string>
+    <string name="detail_registered_success">Inscripción realizada.</string>
+    <string name="detail_cancelled_success">Inscripción cancelada correctamente.</string>
+    <string name="detail_reconfirmed_success">Asistencia confirmada.</string>
+    <string name="detail_retry_blocked">Espera antes de volver a intentarlo.</string>
+</resources>

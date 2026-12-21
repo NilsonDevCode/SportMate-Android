@@ -5,10 +5,12 @@ import com.sportmate.android.data.local.SessionStorage
 import com.sportmate.android.data.repository.AuthRepositoryImpl
 import com.sportmate.android.data.repository.EventRepositoryImpl
 import com.sportmate.android.data.repository.GeographyRepositoryImpl
+import com.sportmate.android.data.repository.RegistrationRepositoryImpl
 import com.sportmate.android.data.repository.SportRepositoryImpl
 import com.sportmate.android.domain.repository.AuthRepository
 import com.sportmate.android.domain.repository.EventRepository
 import com.sportmate.android.domain.repository.GeographyRepository
+import com.sportmate.android.domain.repository.RegistrationRepository
 import com.sportmate.android.domain.repository.SportRepository
 import dagger.Binds
 import dagger.Module
@@ -36,4 +38,7 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindEventRepository(implementation: EventRepositoryImpl): EventRepository
+    @Binds
+    @Singleton
+    abstract fun bindRegistrationRepository(implementation: RegistrationRepositoryImpl): RegistrationRepository
 }

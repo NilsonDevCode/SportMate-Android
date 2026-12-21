@@ -36,6 +36,7 @@ internal fun HomeContent(
     onExplore: () -> Unit,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
+    onEvent: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val page = uiState.page
@@ -85,7 +86,7 @@ internal fun HomeContent(
                     item { EventsEmptyContent() }
                 } else {
                     items(page.events, key = { it.id }) { event ->
-                        SportMateEventCard(event = event, sportName = uiState.sports[event.sportId]?.name)
+                        SportMateEventCard(event = event, sportName = uiState.sports[event.sportId]?.name, onClick = { onEvent(event.id) })
                     }
                 }
                 if (page.hasMore) {
@@ -122,6 +123,7 @@ private fun HomeContentPreview() {
             onExplore = {},
             onRefresh = {},
             onLoadMore = {},
+            onEvent = {},
         )
     }
 }

@@ -2,6 +2,7 @@ package com.sportmate.android.data.repository
 
 import com.sportmate.android.data.mapper.toBo
 import com.sportmate.android.data.remote.EventApiService
+import com.sportmate.android.domain.model.EventBo
 import com.sportmate.android.domain.model.EventFilterBo
 import com.sportmate.android.domain.model.EventPageBo
 import com.sportmate.android.domain.repository.EventRepository
@@ -34,4 +35,9 @@ class EventRepositoryImpl @Inject constructor(
             size = size,
         ).toBo()
     }
+
+    override suspend fun getEvent(eventId: String): EventBo =
+        auth.readAuthenticated { authorization ->
+            api.getEvent(authorization, eventId).toBo()
+        }
 }
