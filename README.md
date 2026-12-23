@@ -54,15 +54,11 @@ SportMate is a completed functional personal MVP developed as a professional sof
 
 ### Application Demo
 
-Watch SportMate in action and discover its integration
-with the centralized cloud backend.
+Discover SportMate in action, including its features and integration with the centralized cloud backend.
 
-[![SportMate Android Demo](https://youtu.be/AW_juLd0obA)
+[![SportMate Android Demo](https://img.youtube.com/vi/AW_juLd0obA/maxresdefault.jpg)](https://youtu.be/AW_juLd0obA)
 
-▶ Click on the image to watch the full demonstration.
-
-
-
+▶ **Click on the image to watch the full demonstration.**
 
 
 
@@ -1371,12 +1367,11 @@ SportMate es un MVP personal completo y funcional, desarrollado como proyecto pr
 
 ### Demostración de la Aplicación
 
-Descubre SportMate en funcionamiento y su integración
-con el backend centralizado desplegado en la nube.
+Descubre SportMate en funcionamiento, sus funcionalidades y su integración con el backend centralizado desplegado en la nube.
 
-[![Demostración SportMate Android](https://youtu.be/AW_juLd0obA)
+[![Demostración SportMate Android](https://img.youtube.com/vi/AW_juLd0obA/maxresdefault.jpg)](https://youtu.be/AW_juLd0obA)
 
-▶ Pulsa sobre la imagen para visualizar la demostración completa.
+▶ **Pulsa sobre la imagen para visualizar la demostración completa.**
 
 <details>
 <summary><strong>Índice de Contenidos</strong></summary>
