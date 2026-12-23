@@ -1373,6 +1373,8 @@ Descubre SportMate en funcionamiento, sus funcionalidades y su integración con 
 
 ▶ **Pulsa sobre la imagen para visualizar la demostración completa.**
 
+---
+
 <details>
 <summary><strong>Índice de Contenidos</strong></summary>
 
