@@ -12,6 +12,7 @@ data class NotificationBo(
     val startsAt: Instant,
     val eventRevision: Long,
     val createdAt: Instant,
+    val navigable: Boolean,
     val readAt: Instant? = null,
 ) {
     val isUnread: Boolean get() = readAt == null

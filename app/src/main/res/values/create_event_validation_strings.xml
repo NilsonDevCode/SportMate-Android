@@ -8,4 +8,5 @@
     <string name="create_invalid_capacity">Introduce un número entero de plazas mayor que cero.</string>
     <string name="create_invalid_start">Selecciona una fecha y hora futuras.</string>
     <string name="create_uncertain_outcome">No se ha podido confirmar la publicación. Comprueba tus eventos antes de volver a publicar.</string>
+    <string name="create_invalid_end">La finalización debe ser posterior al inicio.</string>
 </resources>

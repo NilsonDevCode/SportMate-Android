@@ -23,6 +23,7 @@ class EventContractTest {
     fun validEventMapsToDomain() {
         val result = json.decodeFromJsonElement<EventDto>(event).toBo()
         assertEquals(Instant.parse("2027-01-15T17:00:00Z"), result.startsAt)
+        assertEquals(Instant.parse("2027-01-15T18:00:00Z"), result.endsAt)
         assertEquals(8L, result.availablePlaces)
         assertNull(result.organizerUserId)
         assertNull(result.cancellationReason)
@@ -75,6 +76,6 @@ class EventContractTest {
 
     companion object {
         private val OPTIONAL_FIELDS = setOf("organizerUserId", "townHallId", "cancellationReason")
-        private const val EVENT = """{"id":"00000000-0000-0000-0000-000000000001","organizerType":"MUNICIPAL","organizerName":"Example","sportId":1,"municipalityId":2,"localityId":3,"location":{"municipalityName":"Elche","localityName":"Elche","zoneId":"Europe/Madrid"},"title":"Running","description":"Example","mapsUrl":"https://www.google.com/maps","capacity":20,"occupiedPlaces":12,"availablePlaces":8,"startsAt":"2027-01-15T17:00:00Z","status":"PUBLISHED","revision":1,"townHallId":"00000000-0000-0000-0000-000000000002"}"""
+        private const val EVENT = """{"id":"00000000-0000-0000-0000-000000000001","organizerType":"MUNICIPAL","organizerName":"Example","sportId":1,"municipalityId":2,"localityId":3,"location":{"municipalityName":"Elche","localityName":"Elche","zoneId":"Europe/Madrid"},"title":"Running","description":"Example","mapsUrl":"https://www.google.com/maps","capacity":20,"occupiedPlaces":12,"availablePlaces":8,"startsAt":"2027-01-15T17:00:00Z","endsAt":"2027-01-15T18:00:00Z","status":"PUBLISHED","revision":1,"townHallId":"00000000-0000-0000-0000-000000000002"}"""
     }
 }

@@ -25,6 +25,7 @@ internal object CreateEventTestFixtures {
         location = location,
         locationQuery = "Elche",
         startsAt = start,
+        endsAt = Instant.parse("2099-01-15T18:00:00Z"),
     )
 
     fun published(event: EventCreationBo): EventBo = EventBo(
@@ -42,6 +43,7 @@ internal object CreateEventTestFixtures {
         occupiedPlaces = 1L,
         availablePlaces = event.capacity.toLong() - 1L,
         startsAt = event.startsAt,
+        endsAt = event.endsAt,
         status = EventStatus.PUBLISHED,
         revision = 0L,
         organizerUserId = "00000000-0000-0000-0000-000000000002",

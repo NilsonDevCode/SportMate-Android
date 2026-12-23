@@ -3,6 +3,7 @@ package com.sportmate.android.ui.explore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sportmate.android.domain.model.EventFilterBo
+import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.usecase.GetEventsUseCase
@@ -47,7 +48,7 @@ class ExploreViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val form = MutableStateFlow(ExploreFormState())
-    private val eventRequest = MutableStateFlow(ExploreEventRequest(EventFilterBo()))
+    private val eventRequest = MutableStateFlow(ExploreEventRequest(EventFilterBo(status = EventStatus.PUBLISHED)))
     private val locationRequest = MutableStateFlow<ExploreLocationRequest?>(null)
     private val retryGate = RetryGate()
 
@@ -134,14 +135,21 @@ class ExploreViewModel @Inject constructor(
         val filters = form.value.filters
         val error = filters.validationError()
         form.update { it.copy(validationError = error) }
-        if (error == null) loadEvents(filters.toBo())
+        if (error == null) loadEvents(filters.toBo().copy(status = eventRequest.value.filters.status))
     }
 
     fun onClear() {
         if (isRetryBlocked()) return
         locationRequest.value = null
         form.value = ExploreFormState()
-        loadEvents(EventFilterBo())
+        loadEvents(EventFilterBo(status = eventRequest.value.filters.status))
+    }
+
+    fun onStatusChanged(status: EventStatus) {
+        if (status != EventStatus.PUBLISHED && status != EventStatus.IN_PROGRESS) return
+        val filters = eventRequest.value.filters
+        if (isRetryBlocked() || filters.status == status) return
+        loadEvents(filters.copy(status = status))
     }
 
     fun onRetry() {

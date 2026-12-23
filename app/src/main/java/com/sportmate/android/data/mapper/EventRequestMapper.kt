@@ -12,4 +12,5 @@ internal fun EventCreationBo.toDto(): EventRequestDto = EventRequestDto(
     mapsUrl = mapsUrl,
     capacity = capacity,
     startsAt = startsAt.toString(),
+    endsAt = endsAt.toString(),
 )

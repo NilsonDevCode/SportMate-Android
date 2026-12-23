@@ -14,6 +14,7 @@ internal fun ManageEventDraft.toUpdate(original: EventBo): EventUpdateBo = Event
         mapsUrl = fields.mapsUrl.trim(),
         capacity = fields.capacity.trim().toInt(),
         startsAt = requireNotNull(fields.startsAt),
+        endsAt = requireNotNull(fields.endsAt),
     ),
     changeReason = changeReason.trim().ifEmpty { null },
 )

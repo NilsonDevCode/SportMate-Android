@@ -27,7 +27,7 @@ internal fun NotificationDetails(notification: NotificationBo) {
             Text(stringResource(R.string.notifications_previous_start, formatDate(notification.previousStartsAt)))
             Text(stringResource(R.string.notifications_new_start, formatDate(notification.startsAt)))
             Text(stringResource(R.string.notifications_reconfirm_hint), style = MaterialTheme.typography.bodySmall)
-        } else {
+        } else if (notification.type == NotificationType.EVENT_CANCELLED) {
             Text(stringResource(R.string.notifications_cancelled_start, formatDate(notification.startsAt)))
         }
     }

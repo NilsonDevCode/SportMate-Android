@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.sportmate.android.domain.model.EventFilterBo
 import com.sportmate.android.domain.model.EventPageBo
+import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.domain.model.LocationBo
 import com.sportmate.android.domain.model.LocationSearchBo
 import com.sportmate.android.domain.model.NetworkFailure
@@ -41,7 +42,7 @@ class ExploreViewModelTest {
     fun filtersAreAppliedOnlyOnRequestAndCancelObsoleteQuery() = runTest {
         withModel { model, events, _ ->
             runCurrent()
-            assertEquals(EventFilterBo(), events.calls.single().first)
+            assertEquals(EventFilterBo(status = EventStatus.PUBLISHED), events.calls.single().first)
             model.onFiltersChanged(ExploreFilters(text = FIRST_QUERY))
             runCurrent()
             assertEquals(1, events.calls.size)
@@ -97,6 +98,33 @@ class ExploreViewModelTest {
             runCurrent()
             assertEquals(1, model.uiState.value.page?.page)
             assertNull(model.uiState.value.loadMoreError)
+        }
+    }
+
+    @Test
+    fun statusSwitchPreservesAppliedFiltersAndRestartsPagination() = runTest {
+        withModel { model, events, _ ->
+            runCurrent()
+            model.onFiltersChanged(ExploreFilters(text = SECOND_QUERY))
+            model.onApply()
+            runCurrent()
+            model.onLoadMore()
+            runCurrent()
+            model.onStatusChanged(EventStatus.IN_PROGRESS)
+            runCurrent()
+            assertEquals(EventStatus.IN_PROGRESS, model.uiState.value.status)
+            assertEquals(EventFilterBo(text = SECOND_QUERY, status = EventStatus.IN_PROGRESS) to 0, events.calls.last())
+            model.onLoadMore()
+            runCurrent()
+            assertEquals(EventStatus.IN_PROGRESS, events.calls.last().first.status)
+            assertEquals(1, events.calls.last().second)
+            model.onRetry()
+            runCurrent()
+            assertEquals(EventStatus.IN_PROGRESS, events.calls.last().first.status)
+            assertEquals(0, events.calls.last().second)
+            model.onClear()
+            runCurrent()
+            assertEquals(EventFilterBo(status = EventStatus.IN_PROGRESS) to 0, events.calls.last())
         }
     }
 

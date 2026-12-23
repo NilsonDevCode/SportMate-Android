@@ -208,7 +208,7 @@ class EventDetailViewModelTest {
             EVENT_ID, EventOrganizerType.MUNICIPAL, "Municipality", 1L, 2L, 3L,
             EventLocationBo("Elche", "Elche", "Europe/Madrid"), "Sport event", "Open event",
             "https://www.google.com/maps", 10, 5L, 5L, Instant.parse("2099-01-01T10:00:00Z"),
-            EventStatus.PUBLISHED, 3L, townHallId = OTHER_ID,
+            Instant.parse("2099-01-01T11:00:00Z"), EventStatus.PUBLISHED, 3L, townHallId = OTHER_ID,
         )
         var registration: EventRegistrationBo? = null
         var secondPage = false

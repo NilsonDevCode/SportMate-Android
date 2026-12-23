@@ -13,5 +13,6 @@ data class NotificationDto(
     val startsAt: String,
     val eventRevision: Long,
     val createdAt: String,
+    val navigable: Boolean,
     val readAt: String? = null,
 )

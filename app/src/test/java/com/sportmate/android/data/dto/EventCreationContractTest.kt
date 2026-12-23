@@ -16,7 +16,7 @@ import org.junit.Test
 
 class EventCreationContractTest {
     private val json = Json { ignoreUnknownKeys = true }
-    private val required = setOf("sportId", "municipalityId", "localityId", "title", "description", "mapsUrl", "capacity", "startsAt")
+    private val required = setOf("sportId", "municipalityId", "localityId", "title", "description", "mapsUrl", "capacity", "startsAt", "endsAt")
     private val request = CreateEventTestFixtures.form.toBo().toDto()
     private val payload = json.parseToJsonElement(json.encodeToString(EventRequestDto.serializer(), request)).jsonObject
 
@@ -24,6 +24,7 @@ class EventCreationContractTest {
     fun serializesExactlyRequiredCreationFieldsWithoutOrganizerOrRevision() {
         assertEquals(required, payload.keys)
         assertEquals("2099-01-15T17:00:00Z", payload.getValue("startsAt").jsonPrimitive.content)
+        assertEquals("2099-01-15T18:00:00Z", payload.getValue("endsAt").jsonPrimitive.content)
         assertEquals(request, json.decodeFromString<EventRequestDto>(payload.toString()))
     }
 

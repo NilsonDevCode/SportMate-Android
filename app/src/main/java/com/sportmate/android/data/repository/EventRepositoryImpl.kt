@@ -81,6 +81,7 @@ class EventRepositoryImpl @Inject constructor(
             to = filters.to?.toString(),
             availableOnly = filters.availableOnly,
             text = filters.text,
+            status = filters.status?.name,
             page = page,
             size = size,
         ).toBo()

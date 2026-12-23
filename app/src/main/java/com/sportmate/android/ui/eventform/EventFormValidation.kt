@@ -26,5 +26,6 @@ internal fun EventForm.validationError(
     !MapsUrlPolicy.isValid(mapsUrl.trim()) -> R.string.create_invalid_maps
     capacity.trim().toIntOrNull()?.let { it >= MIN_CAPACITY } != true -> R.string.create_invalid_capacity
     startsAt == null || startsAt <= now -> R.string.create_invalid_start
+    endsAt == null || endsAt <= startsAt -> R.string.create_invalid_end
     else -> null
 }

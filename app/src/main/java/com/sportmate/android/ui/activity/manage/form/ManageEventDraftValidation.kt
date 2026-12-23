@@ -23,7 +23,7 @@ internal fun ManageEventDraft.validationError(original: EventBo, now: Instant): 
         update.capacity.toLong() < original.occupiedPlaces -> R.string.manage_capacity_occupied
         changeReason.length > MAX_REASON_LENGTH -> R.string.manage_invalid_change_reason
         original.occupiedPlaces > ORGANIZER_PLACE &&
-            (update.startsAt != original.startsAt || update.mapsUrl != original.mapsUrl ||
+            (update.startsAt != original.startsAt || update.endsAt != original.endsAt || update.mapsUrl != original.mapsUrl ||
                 update.municipalityId != original.municipalityId || update.localityId != original.localityId) &&
             changeReason.isBlank() -> R.string.manage_reason_required
         else -> null

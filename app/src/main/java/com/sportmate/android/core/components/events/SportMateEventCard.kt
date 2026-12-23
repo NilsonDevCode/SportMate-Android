@@ -30,6 +30,7 @@ private const val PREVIEW_CAPACITY = 20
 private const val PREVIEW_OCCUPIED = 12L
 private const val PREVIEW_AVAILABLE = 8L
 private const val PREVIEW_INSTANT = "2027-01-15T17:00:00Z"
+private const val PREVIEW_END = "2027-01-15T18:00:00Z"
 private const val PREVIEW_ZONE = "Europe/Madrid"
 private const val PREVIEW_MAPS_URL = "https://www.google.com/maps"
 
@@ -61,10 +62,17 @@ fun SportMateEventCard(
                     Text(sportName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
+            Text(stringResource(when (event.status) {
+                EventStatus.PUBLISHED -> R.string.event_status_published
+                EventStatus.IN_PROGRESS -> R.string.event_status_in_progress
+                EventStatus.COMPLETED -> R.string.event_status_completed
+                EventStatus.CANCELLED -> R.string.event_status_cancelled
+            }), style = MaterialTheme.typography.labelLarge)
             Text(event.title, style = MaterialTheme.typography.titleLarge)
             Text(event.organizerName, style = MaterialTheme.typography.bodyMedium)
             EventDateLocation(
                 startsAt = event.startsAt,
+                endsAt = event.endsAt,
                 zoneId = event.location.zoneId,
                 municipalityName = event.location.municipalityName,
                 localityName = event.location.localityName,
@@ -102,6 +110,7 @@ private fun SportMateEventCardPreview() {
                 occupiedPlaces = PREVIEW_OCCUPIED,
                 availablePlaces = PREVIEW_AVAILABLE,
                 startsAt = Instant.parse(PREVIEW_INSTANT),
+                endsAt = Instant.parse(PREVIEW_END),
                 status = EventStatus.PUBLISHED,
                 revision = PREVIEW_REFERENCE_ID,
                 townHallId = PREVIEW_ID,

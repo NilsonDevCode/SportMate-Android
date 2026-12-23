@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_own">Historial propio</string>
+    <string name="history_participation">Historial de participación</string>
+    <string name="history_all">Todos</string>
+    <string name="history_completed">Finalizados</string>
+    <string name="history_cancelled">Cancelados</string>
+    <string name="history_total">Eventos: %1$d</string>
+    <string name="history_delete_selected">Eliminar selección (%1$d)</string>
+    <string name="history_clear_scope">Vaciar: %1$s</string>
+    <string name="history_select">Seleccionar</string>
+    <string name="history_delete">Eliminar</string>
+    <string name="history_delete_title">Eliminar definitivamente</string>
+    <string name="history_delete_one_message">¿Eliminar definitivamente este evento propio?</string>
+    <string name="history_delete_multiple_message">¿Eliminar definitivamente los %1$d eventos seleccionados?</string>
+    <string name="history_clear_message">¿Eliminar definitivamente todo el historial propio de este tipo (%1$s), incluidas las páginas no visibles?</string>
+    <string name="history_uncertain">No se ha podido confirmar el resultado. Actualiza el historial antes de repetir la operación.</string>
+    <string name="logout_confirm_title">Cerrar sesión</string>
+    <string name="logout_confirm_message">¿Estás seguro de que quieres cerrar sesión?</string>
+</resources>

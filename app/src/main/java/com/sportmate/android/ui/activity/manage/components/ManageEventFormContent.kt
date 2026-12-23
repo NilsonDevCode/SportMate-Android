@@ -52,6 +52,13 @@ internal fun ManageEventFormContent(
             zoneId = fields.location?.zoneId ?: event?.location?.zoneId ?: MAINLAND_EVENT_ZONE,
             enabled = event != null && (fields.location != null || fields.locationQuery.isBlank()),
         )
+        SportMateDateTimeField(
+            value = fields.endsAt,
+            onValueChange = { onFields(fields.copy(endsAt = it)) },
+            zoneId = fields.location?.zoneId ?: event?.location?.zoneId ?: MAINLAND_EVENT_ZONE,
+            enabled = event != null && (fields.location != null || fields.locationQuery.isBlank()),
+            isEnd = true,
+        )
         OutlinedTextField(value = state.draft.changeReason, onValueChange = onChangeReason,
             label = { Text(stringResource(R.string.manage_change_reason)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
         Text(stringResource(R.string.manage_change_hint), style = MaterialTheme.typography.bodySmall)

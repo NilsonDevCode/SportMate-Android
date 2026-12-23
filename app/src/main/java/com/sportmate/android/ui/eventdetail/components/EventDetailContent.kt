@@ -32,6 +32,7 @@ internal fun EventDetailContent(
     onReconfirm: () -> Unit,
     onMaps: (String) -> Unit,
     modifier: Modifier = Modifier,
+    participants: @Composable (String) -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -54,6 +55,7 @@ internal fun EventDetailContent(
                 modifier = Modifier.fillMaxWidth(),
             )
             EventDetailActions(state, onRegister, onCancel, onReconfirm)
+            if (state.isOrganizer) participants(event.id)
         }
         if (!state.isWorking) {
             SportMateSecondaryButton(

@@ -24,7 +24,7 @@ class ManageEventDraftTest {
 
     @Test
     fun changingDateWithAttendeesRequiresReason() {
-        val changed = draft.copy(fields = draft.fields.copy(startsAt = Instant.parse("2099-01-16T17:00:00Z")))
+        val changed = draft.copy(fields = draft.fields.copy(startsAt = Instant.parse("2099-01-16T17:00:00Z"), endsAt = Instant.parse("2099-01-16T18:00:00Z")))
         assertEquals(R.string.manage_reason_required, changed.validationError(original, now))
         val explained = changed.copy(changeReason = "Weather warning")
         assertNull(explained.validationError(original, now))

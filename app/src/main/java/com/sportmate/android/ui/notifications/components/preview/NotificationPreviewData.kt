@@ -28,6 +28,7 @@ internal fun notificationPreview(): NotificationBo = NotificationBo(
     previousStartsAt = Instant.parse(PREVIOUS_START),
     startsAt = Instant.parse(NEW_START),
     eventRevision = REVISION,
+    navigable = true,
     createdAt = Instant.parse(CREATED_AT),
 )
 

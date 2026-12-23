@@ -62,6 +62,14 @@ class EventFormTest {
     }
 
     @Test
+    fun requiresEndStrictlyAfterStart() {
+        listOf(null, form.startsAt, now).forEach {
+            assertEquals(R.string.create_invalid_end, form.copy(endsAt = it).validationError(now))
+        }
+        assertNull(form.validationError(now))
+    }
+
+    @Test
     fun mapperPreservesIdsAndInstantAndTrimsText() {
         val result = form.copy(title = "  Football match  ", capacity = " 10 ").toBo()
         assertEquals(1L, result.sportId)
@@ -72,6 +80,7 @@ class EventFormTest {
         assertEquals(form.mapsUrl, result.mapsUrl)
         assertEquals(10, result.capacity)
         assertEquals(form.startsAt, result.startsAt)
+        assertEquals(form.endsAt, result.endsAt)
     }
 
     @Test

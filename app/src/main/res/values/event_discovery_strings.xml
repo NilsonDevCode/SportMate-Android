@@ -12,4 +12,9 @@
     <string name="event_preview_municipality">Elche</string>
     <string name="event_preview_locality">Torrellano</string>
     <string name="event_preview_sport">Atletismo</string>
+    <string name="event_schedule_range">%1$s – %2$s</string>
+    <string name="event_status_published">Pendiente de comenzar</string>
+    <string name="event_status_in_progress">En curso</string>
+    <string name="event_status_completed">Finalizado</string>
+    <string name="event_status_cancelled">Cancelado</string>
 </resources>

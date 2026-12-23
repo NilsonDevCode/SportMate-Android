@@ -26,4 +26,6 @@
     <string name="create_choose_time">Seleccionar hora</string>
     <string name="create_invalid_local_time">Esa hora no existe o es ambigua por el cambio horario. Elige otra.</string>
     <string name="create_zone_change_hint">Si cambias la ubicación a otra zona horaria, revisa la hora mostrada del evento.</string>
+    <string name="create_end_zone">Finalización en la zona del evento: %1$s</string>
+    <string name="create_choose_end">Seleccionar fecha y hora de finalización</string>
 </resources>

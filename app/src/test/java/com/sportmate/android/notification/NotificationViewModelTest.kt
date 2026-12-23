@@ -172,14 +172,14 @@ class NotificationViewModelTest {
             ), page, 2L, 1L) } }
             model.onAction(NotificationAction.MarkAllRead)
             runCurrent()
-            assertEquals(listOf(NotificationFixtures.OWNER to NotificationFixtures.FIRST), repository.writes)
+            assertEquals(listOf(NotificationFixtures.OWNER), repository.bulkWrites)
             assertEquals(1L, model.uiState.value.unreadCount)
             assertTrue(model.uiState.value.notifications.any { it.id == NotificationFixtures.SECOND && it.isUnread })
         }
     }
 
     @Test
-    fun accountSwitchCancelsBatchAndNeverSendsRemainingWritesWithNewCredentials() = runTest {
+    fun accountSwitchCancelsBulkOperationAndClearsPreviousInbox() = runTest {
         val initial = NotificationPageBo(listOf(
             NotificationFixtures.notification(), NotificationFixtures.notification(NotificationFixtures.SECOND),
         ), 0, 2L, 2L)
@@ -190,12 +190,12 @@ class NotificationViewModelTest {
             }
             model.onAction(NotificationAction.MarkAllRead)
             runCurrent()
-            assertEquals(listOf(NotificationFixtures.OWNER to NotificationFixtures.FIRST), repository.writes)
+            assertEquals(listOf(NotificationFixtures.OWNER), repository.bulkWrites)
             repository.onRead = { _, page, _ -> NotificationPageBo(emptyList(), page, 0L, 0L) }
             auth.session.value = SessionState.Authenticated(NotificationFixtures.other)
             runCurrent()
             assertTrue(cancelled)
-            assertEquals(1, repository.writes.size)
+            assertEquals(1, repository.bulkWrites.size)
             assertEquals(NotificationFixtures.OTHER_OWNER, model.uiState.value.ownerId)
             assertEquals(0L, model.uiState.value.unreadCount)
         }
@@ -215,7 +215,7 @@ class NotificationViewModelTest {
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T =
-                NotificationsViewModel(SessionUseCase(auth), get, mark, MarkAllNotificationsReadUseCase(get, mark)) as T
+                NotificationsViewModel(SessionUseCase(auth), get, mark, MarkAllNotificationsReadUseCase(repository), com.sportmate.android.domain.usecase.DeleteNotificationUseCase(repository), com.sportmate.android.domain.usecase.DeleteReadNotificationsUseCase(repository)) as T
         }
         val model = ViewModelProvider.create(store, factory)[NotificationsViewModel::class]
         try {

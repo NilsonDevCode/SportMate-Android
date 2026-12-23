@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.NotificationPageBo
 import com.sportmate.android.domain.model.SessionState
+import com.sportmate.android.domain.usecase.DeleteNotificationUseCase
+import com.sportmate.android.domain.usecase.DeleteReadNotificationsUseCase
 import com.sportmate.android.domain.usecase.GetNotificationsUseCase
 import com.sportmate.android.domain.usecase.MarkAllNotificationsReadUseCase
 import com.sportmate.android.domain.usecase.MarkNotificationReadUseCase
@@ -43,6 +45,8 @@ class NotificationsViewModel @Inject constructor(
     private val getNotifications: GetNotificationsUseCase,
     private val markRead: MarkNotificationReadUseCase,
     private val markAllRead: MarkAllNotificationsReadUseCase,
+    private val deleteNotification: DeleteNotificationUseCase,
+    private val deleteRead: DeleteReadNotificationsUseCase,
 ) : ViewModel() {
     private val snapshot = MutableStateFlow(NotificationsUiState())
     private val requests = MutableSharedFlow<NotificationRequest>(extraBufferCapacity = REQUEST_BUFFER)
@@ -81,6 +85,9 @@ class NotificationsViewModel @Inject constructor(
     }
 
     private fun canExecute(state: NotificationsUiState, action: NotificationAction): Boolean = when (action) {
+        is NotificationAction.SelectFilter -> state.canRefresh && state.filter != action.filter
+        is NotificationAction.Delete -> state.canMutate && state.notifications.any { it.id == action.notificationId }
+        NotificationAction.DeleteRead -> state.canMutate
         NotificationAction.Refresh -> state.canRefresh
         NotificationAction.LoadMore -> state.canLoadMore
         NotificationAction.MarkAllRead -> state.canMarkAll
@@ -98,6 +105,18 @@ class NotificationsViewModel @Inject constructor(
         snapshot.value = snapshot.value.copy(operation = action)
         try {
             when (action) {
+                is NotificationAction.SelectFilter -> {
+                    snapshot.value = NotificationsUiState(ownerId = owner, filter = action.filter, operation = action)
+                    load(owner, append = false)
+                }
+                is NotificationAction.Delete -> {
+                    deleteNotification(owner, action.notificationId)
+                    load(owner, append = false)
+                }
+                NotificationAction.DeleteRead -> {
+                    deleteRead(owner)
+                    load(owner, append = false)
+                }
                 NotificationAction.Refresh -> load(owner, append = false)
                 NotificationAction.LoadMore -> load(owner, append = true)
                 is NotificationAction.MarkRead -> {
@@ -116,7 +135,8 @@ class NotificationsViewModel @Inject constructor(
     }
 
     private suspend fun load(owner: String, append: Boolean) {
-        val page = if (append) getNotifications(owner, snapshot.value.nextPage) else getNotifications(owner)
+        val state = snapshot.value
+        val page = if (append) getNotifications(owner, state.nextPage, filter = state.filter) else getNotifications(owner, filter = state.filter)
         currentCoroutineContext().ensureActive()
         publishPage(owner, page, append)
     }
@@ -128,6 +148,7 @@ class NotificationsViewModel @Inject constructor(
             .sortedByDescending { it.createdAt }
         snapshot.value = NotificationsUiState(
             ownerId = owner,
+            filter = snapshot.value.filter,
             notifications = merged,
             unreadCount = page.unreadCount,
             nextPage = page.page + NEXT_PAGE,

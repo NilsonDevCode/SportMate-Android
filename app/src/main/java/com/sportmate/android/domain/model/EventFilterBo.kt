@@ -15,4 +15,5 @@ data class EventFilterBo(
     val to: Instant? = null,
     val availableOnly: Boolean? = null,
     val text: String? = null,
+    val status: EventStatus? = null,
 )

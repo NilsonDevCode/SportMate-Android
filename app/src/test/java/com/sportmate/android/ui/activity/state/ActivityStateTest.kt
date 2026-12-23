@@ -13,9 +13,10 @@ class ActivityStateTest {
     private val now = ActivityTestFixtures.now
 
     @Test
-    fun historyUsesCancellationOrPastStartNotInventedEndDate() {
+    fun historyUsesAuthoritativeBackendStatus() {
         assertFalse(event.isHistorical(now))
-        assertTrue(event.copy(startsAt = ActivityTestFixtures.past).isHistorical(now))
+        assertFalse(event.copy(startsAt = ActivityTestFixtures.past, status = EventStatus.IN_PROGRESS).isHistorical(now))
+        assertTrue(event.copy(status = EventStatus.COMPLETED).isHistorical(now))
         assertTrue(event.copy(status = EventStatus.CANCELLED).isHistorical(now))
         val registration = ActivityTestFixtures.registration(event)
         assertFalse(ActivityRegistrationRow(registration, null).isHistorical(now))

@@ -20,6 +20,7 @@ import com.sportmate.android.core.components.events.EventsEmptyContent
 import com.sportmate.android.core.components.events.SportMateEventCard
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.LocationBo
+import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.ui.explore.ExploreUiState
 import com.sportmate.android.ui.explore.filter.ExploreFilters
 import com.sportmate.android.ui.session.messages.messageRes
@@ -35,6 +36,7 @@ internal fun ExploreContent(
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onEvent: (String) -> Unit,
+    onStatus: (EventStatus) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val page = uiState.page
@@ -45,7 +47,14 @@ internal fun ExploreContent(
         contentPadding = PaddingValues(dimensionResource(R.dimen.screen_horizontal_padding)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_m)),
     ) {
+        item { ExploreStatusTabs(uiState.status, !uiState.isRetryBlocked, onStatus) }
         item { ExploreFilterContent(uiState, onChange, onSearchLocation, onSelectLocation, onApply, onClear) }
+        if (!uiState.isLoading && !uiState.isLoadingMore && error == null) item {
+            SportMateSecondaryButton(
+                text = stringResource(R.string.home_refresh), onClick = onRetry,
+                enabled = !uiState.isRetryBlocked, modifier = Modifier.fillMaxWidth(),
+            )
+        }
         when {
             uiState.isLoading -> item { SportMateLoading(text = stringResource(R.string.home_loading_events)) }
             error != null -> item {
@@ -77,5 +86,5 @@ internal fun ExploreContent(
 @Preview(showBackground = true)
 @Composable
 private fun ExploreContentPreview() {
-    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}, {}) }
+    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}, {}, {}) }
 }

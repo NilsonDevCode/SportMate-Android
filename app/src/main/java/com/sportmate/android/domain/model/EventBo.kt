@@ -17,6 +17,7 @@ data class EventBo(
     val occupiedPlaces: Long,
     val availablePlaces: Long,
     val startsAt: Instant,
+    val endsAt: Instant,
     val status: EventStatus,
     val revision: Long,
     val organizerUserId: String? = null,

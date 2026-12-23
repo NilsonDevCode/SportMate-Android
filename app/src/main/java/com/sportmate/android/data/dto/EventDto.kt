@@ -18,6 +18,7 @@ data class EventDto(
     val occupiedPlaces: Long,
     val availablePlaces: Long,
     val startsAt: String,
+    val endsAt: String,
     val status: EventStatusEnum,
     val revision: Long,
     val organizerUserId: String? = null,

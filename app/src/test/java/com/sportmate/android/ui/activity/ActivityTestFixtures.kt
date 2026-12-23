@@ -28,7 +28,7 @@ internal object ActivityTestFixtures {
         sportId = sport.id, municipalityId = 2L, localityId = 3L,
         location = EventLocationBo("Elche", "Elche", "Europe/Madrid"), title = "Sport event $number", description = "Open event",
         mapsUrl = "https://www.google.com/maps/search/?api=1&query=Elche", capacity = 10,
-        occupiedPlaces = 3L, availablePlaces = 7L, startsAt = future, status = EventStatus.PUBLISHED,
+        occupiedPlaces = 3L, availablePlaces = 7L, startsAt = future, endsAt = Instant.parse("2099-01-15T18:00:00Z"), status = EventStatus.PUBLISHED,
         revision = 4L, organizerUserId = owner,
     )
 

@@ -11,4 +11,5 @@ data class EventCreationBo(
     val mapsUrl: String,
     val capacity: Int,
     val startsAt: Instant,
+    val endsAt: Instant,
 )

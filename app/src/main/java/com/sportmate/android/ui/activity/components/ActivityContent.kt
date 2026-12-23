@@ -18,6 +18,7 @@ import com.sportmate.android.R
 import com.sportmate.android.core.components.SportMateSecondaryButton
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.ui.activity.ActivityUiState
+import com.sportmate.android.ui.activity.history.EventHistoryScreen
 import com.sportmate.android.ui.activity.state.ActivitySection
 
 private const val OWN_KEY = "own:"
@@ -39,15 +40,16 @@ internal fun ActivityContent(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_s)),
     ) {
         ActivitySectionTabs(uiState.section, onSection)
+        if (uiState.section == ActivitySection.OWN_HISTORY) {
+            EventHistoryScreen(onEvent)
+            return@Column
+        }
         SportMateSecondaryButton(stringResource(R.string.activity_refresh), onRefresh,
             enabled = !uiState.isRetryBlocked && !uiState.own.isLoading && !uiState.registrations.isLoading &&
                 !uiState.own.isLoadingMore && !uiState.registrations.isLoadingMore, modifier = Modifier.fillMaxWidth())
         if (uiState.isRetryBlocked) Text(stringResource(R.string.create_retry_blocked))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_m))) {
-            if (uiState.section != ActivitySection.REGISTERED) {
-                if (uiState.section == ActivitySection.HISTORY) item {
-                    Text(stringResource(R.string.activity_created), style = MaterialTheme.typography.titleLarge)
-                }
+            if (uiState.section == ActivitySection.CREATED) {
                 items(uiState.own.items, key = { OWN_KEY + it.id }) { event ->
                     ActivityOwnEventCard(event, uiState.sports[event.sportId]?.name,
                         uiState.section == ActivitySection.CREATED, onEvent, onManage)

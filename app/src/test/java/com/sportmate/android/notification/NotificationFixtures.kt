@@ -20,7 +20,7 @@ internal object NotificationFixtures {
     val other = citizen.copy(id = OTHER_OWNER, email = "other@example.test")
     fun notification(id: String = FIRST, isRead: Boolean = false) = NotificationBo(
         id, EVENT, NotificationType.EVENT_CHANGED, "Training", "Weather", Instant.parse(PREVIOUS),
-        Instant.parse(START), 2L, Instant.parse(CREATED), if (isRead) Instant.parse(READ) else null,
+        Instant.parse(START), 2L, Instant.parse(CREATED), true, if (isRead) Instant.parse(READ) else null,
     )
 
     fun firstPage(firstRead: Boolean = false): List<NotificationBo> =

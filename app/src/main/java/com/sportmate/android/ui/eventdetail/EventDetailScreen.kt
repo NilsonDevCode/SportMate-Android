@@ -19,21 +19,39 @@ import com.sportmate.android.R
 import com.sportmate.android.core.theme.SportMateTheme
 import com.sportmate.android.domain.model.MapsUrlPolicy
 import com.sportmate.android.ui.eventdetail.components.EventDetailContent
+import com.sportmate.android.ui.eventdetail.participant.ParticipantSection
+import com.sportmate.android.ui.eventdetail.participant.ParticipantViewModel
 
 @Composable
 fun EventDetailScreen(
     eventId: String,
     modifier: Modifier = Modifier,
     viewModel: EventDetailViewModel = hiltViewModel(),
+    participantViewModel: ParticipantViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    BackHandler(enabled = state.action != null) { }
+    val participantState by participantViewModel.uiState.collectAsStateWithLifecycle()
+    val isOrganizer = state.isOrganizer && state.event?.id == eventId
+    BackHandler(enabled = state.action != null || participantState.isExpelling) { }
     val context = LocalContext.current
     LaunchedEffect(eventId) { viewModel.onEventChanged(eventId) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onRetry() }
+    LaunchedEffect(eventId, isOrganizer) {
+        if (isOrganizer) participantViewModel.open(eventId)
+    }
+    LaunchedEffect(eventId, participantState.eventId, participantState.needsEventRefresh, state.isWorking, state.isRetryBlocked) {
+        if (participantState.eventId == eventId && participantState.needsEventRefresh &&
+            !state.isWorking && !state.isRetryBlocked && viewModel.onParticipantsChanged()
+        ) {
+            participantViewModel.acknowledgeEventRefresh(eventId)
+        }
+    }
     EventDetailContent(
         state = state,
-        onRetry = viewModel::onRetry,
+        onRetry = {
+            viewModel.onRetry()
+            if (isOrganizer) participantViewModel.refresh()
+        },
         onRegister = viewModel::onRegister,
         onCancel = viewModel::onCancelRegistration,
         onReconfirm = viewModel::onReconfirm,
@@ -50,6 +68,20 @@ fun EventDetailScreen(
             }
         },
         modifier = modifier,
+        participants = { id ->
+            if (participantState.eventId == id) ParticipantSection(
+                state = participantState,
+                onRefresh = {
+                    participantViewModel.refresh()
+                    viewModel.onRetry()
+                },
+                onPrevious = participantViewModel::previousPage,
+                onNext = participantViewModel::nextPage,
+                onExpel = participantViewModel::requestExpulsion,
+                onDismiss = participantViewModel::dismissExpulsion,
+                onConfirm = participantViewModel::confirmExpulsion,
+            )
+        },
     )
 }
 

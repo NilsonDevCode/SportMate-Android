@@ -28,7 +28,7 @@
     <string name="manage_cancel_warning">La cancelación es definitiva. El servidor avisará a los inscritos y cancelará sus inscripciones.</string>
     <string name="manage_current_capacity">Plazas ocupadas: %1$d de %2$d</string>
     <string name="manage_change_reason">Motivo del cambio</string>
-    <string name="manage_change_hint">Si cambias la fecha o ubicación, indica el motivo. El backend determinará si corresponde pedir reconfirmación a los asistentes.</string>
+    <string name="manage_change_hint">Si cambias el horario o la ubicación, indica el motivo. El backend determinará si corresponde pedir reconfirmación a los asistentes.</string>
     <string name="manage_save">Guardar cambios</string>
     <string name="manage_cancelling">Cancelando evento…</string>
     <string name="manage_saving">Guardando cambios…</string>
