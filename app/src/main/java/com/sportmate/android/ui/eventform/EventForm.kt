@@ -15,4 +15,5 @@ data class EventForm(
     val locationQuery: String = EMPTY_TEXT,
     val location: LocationBo? = null,
     val startsAt: Instant? = null,
+    val endsAt: Instant? = null,
 )

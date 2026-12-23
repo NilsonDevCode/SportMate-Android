@@ -68,6 +68,13 @@ internal fun CreateEventContent(
                 zoneId = uiState.form.location?.zoneId ?: MAINLAND_EVENT_ZONE,
                 enabled = uiState.form.location != null,
             )
+            SportMateDateTimeField(
+                value = uiState.form.endsAt,
+                onValueChange = { onChange(uiState.form.copy(endsAt = it)) },
+                zoneId = uiState.form.location?.zoneId ?: MAINLAND_EVENT_ZONE,
+                enabled = uiState.form.location != null,
+                isEnd = true,
+            )
             submission.validationError?.let { SportMateFormError(it) }
             submission.error?.let { SportMateFormError(it.messageRes()) }
             if (uiState.isRetryBlocked) Text(stringResource(R.string.create_retry_blocked))

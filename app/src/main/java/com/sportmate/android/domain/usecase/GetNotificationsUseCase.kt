@@ -1,6 +1,7 @@
 package com.sportmate.android.domain.usecase
 
 import com.sportmate.android.domain.model.NetworkFailure
+import com.sportmate.android.domain.model.NotificationFilter
 import com.sportmate.android.domain.model.NotificationPageBo
 import com.sportmate.android.domain.repository.NotificationRepository
 import javax.inject.Inject
@@ -16,10 +17,11 @@ class GetNotificationsUseCase @Inject constructor(private val repository: Notifi
         ownerId: String,
         page: Int = NOTIFICATION_FIRST_PAGE,
         size: Int = NOTIFICATION_PAGE_SIZE,
+        filter: NotificationFilter = NotificationFilter.ALL,
     ): NotificationPageBo {
         require(page >= NOTIFICATION_FIRST_PAGE)
         require(size in MIN_PAGE_SIZE..MAX_PAGE_SIZE)
-        val result = repository.getNotifications(ownerId, page, size)
+        val result = repository.getNotifications(ownerId, page, size, filter)
         if (result.page != page || result.totalElements < NO_ELEMENTS || result.unreadCount < NO_ELEMENTS) {
             throw NetworkFailure(NetworkFailure.Kind.SERIALIZATION)
         }

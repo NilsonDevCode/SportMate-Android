@@ -29,13 +29,21 @@ internal object ApiRoutes {
     const val AVAILABLE_ONLY = "availableOnly"
     const val TEXT = "text"
     const val EVENT_ID = "eventId"
+    const val REGISTRATION_ID = "registrationId"
     const val REVISION = "revision"
     const val EVENT_DETAIL = EVENTS + "/{" + EVENT_ID + "}"
+    const val ACTIVE_PARTICIPANTS = EVENT_DETAIL + "/participants/active"
+    const val PARTICIPANT = EVENT_DETAIL + "/participants/{" + REGISTRATION_ID + "}"
     const val EVENT_REGISTRATIONS = EVENT_DETAIL + "/registrations"
     const val EVENT_OWN_REGISTRATION = EVENT_REGISTRATIONS + "/me"
     const val EVENT_RECONFIRMATION = EVENT_OWN_REGISTRATION + "/reconfirmation"
     const val OWN_REGISTRATIONS = API + "registrations/me"
 
+    const val EVENT_HISTORY = EVENTS + "/history"
+    const val EVENT_HISTORY_BULK = EVENT_HISTORY + "/bulk-delete"
+    const val EVENT_HISTORY_CLEAR = EVENT_HISTORY + "/clear"
+    const val STATUS = "status"
+    const val HISTORY_STATUS = STATUS
     const val OWN_EVENTS = EVENTS + "/mine"
     const val EVENT_CANCELLATION = EVENT_DETAIL + "/cancellation"
 
@@ -44,5 +52,10 @@ internal object ApiRoutes {
 
     const val NOTIFICATIONS = API + "notifications"
     const val NOTIFICATION_ID = "notificationId"
+    const val NOTIFICATION_FILTER = "filter"
+    const val NOTIFICATION_UNREAD_COUNT = NOTIFICATIONS + "/unread-count"
+    const val NOTIFICATION_READ_ALL = NOTIFICATIONS + "/read-all"
+    const val NOTIFICATION_DELETE_READ = NOTIFICATIONS + "/read"
+    const val NOTIFICATION_DETAIL = NOTIFICATIONS + "/{" + NOTIFICATION_ID + "}"
     const val NOTIFICATION_READ = NOTIFICATIONS + "/{" + NOTIFICATION_ID + "}/read"
 }

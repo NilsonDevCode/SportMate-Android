@@ -18,5 +18,6 @@ internal fun EventBo.toDraft(): ManageEventDraft = ManageEventDraft(
         mapsUrl = mapsUrl,
         capacity = capacity.toString(),
         startsAt = startsAt,
+        endsAt = endsAt,
     ),
 )

@@ -1,6 +1,7 @@
 package com.sportmate.android.ui.explore.state
 
 import com.sportmate.android.domain.model.EventPageBo
+import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.domain.model.LocationSearchBo
 import com.sportmate.android.domain.model.mergeLatest
 import com.sportmate.android.ui.explore.ExploreUiState
@@ -38,4 +39,5 @@ internal fun ExploreFormState.toUiState(
     locations = locations.results,
     isSearchingLocations = locations.isSearching,
     locationError = locations.error,
+    status = events.request.filters.status ?: EventStatus.PUBLISHED,
 )

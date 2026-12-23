@@ -11,4 +11,5 @@ internal fun EventForm.toBo(): EventCreationBo = EventCreationBo(
     mapsUrl = mapsUrl.trim(),
     capacity = capacity.trim().toInt(),
     startsAt = requireNotNull(startsAt),
+    endsAt = requireNotNull(endsAt),
 )

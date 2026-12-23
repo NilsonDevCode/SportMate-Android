@@ -7,7 +7,7 @@ import com.sportmate.android.domain.model.mergeLatest
 import kotlin.time.Instant
 
 internal fun EventBo.isHistorical(now: Instant): Boolean =
-    status == EventStatus.CANCELLED || startsAt <= now
+    status == EventStatus.CANCELLED || status == EventStatus.COMPLETED
 
 // A missing event detail is not evidence that the event has ended.
 internal fun ActivityRegistrationRow.isHistorical(now: Instant): Boolean =

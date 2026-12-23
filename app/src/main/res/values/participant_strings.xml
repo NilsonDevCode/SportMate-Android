@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="participant_title">Participantes inscritos</string>
+    <string name="participant_name">%1$s %2$s</string>
+    <string name="participant_municipality">Municipio: %1$s</string>
+    <string name="participant_locality">Localidad: %1$s</string>
+    <string name="participant_confirmed">Confirmado</string>
+    <string name="participant_pending">Pendiente de reconfirmación</string>
+    <string name="participant_cancelled">Cancelado</string>
+    <string name="participant_expel">Expulsar participante</string>
+    <string name="participant_expel_message">¿Quieres expulsar a %1$s %2$s? Se liberará su plaza y no podrá volver a inscribirse en este evento.</string>
+    <string name="participant_empty">No hay participantes activos.</string>
+    <string name="participant_previous">Anterior</string>
+    <string name="participant_next">Siguiente</string>
+</resources>

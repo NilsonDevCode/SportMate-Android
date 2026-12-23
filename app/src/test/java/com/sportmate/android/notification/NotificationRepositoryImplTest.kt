@@ -120,10 +120,14 @@ class NotificationRepositoryImplTest {
         val reads = mutableListOf<Triple<String, Int, Int>>()
         val writes = mutableListOf<Pair<String, String>>()
         var failure: Exception? = null
-        override suspend fun getNotifications(authorization: String, page: Int, size: Int): NotificationPageDto {
+        override suspend fun getNotifications(authorization: String, page: Int, size: Int, filter: String): NotificationPageDto {
             reads.add(Triple(authorization, page, size))
             return NotificationPageDto(emptyList(), page, 0L, 0L)
         }
+        override suspend fun unreadCount(authorization: String) = com.sportmate.android.data.dto.NotificationUnreadCountDto(0L)
+        override suspend fun markAllRead(authorization: String) = Unit
+        override suspend fun deleteNotification(authorization: String, notificationId: String) = Unit
+        override suspend fun deleteRead(authorization: String) = Unit
         override suspend fun markRead(authorization: String, notificationId: String) {
             writes.add(authorization to notificationId)
             failure?.let { throw it }

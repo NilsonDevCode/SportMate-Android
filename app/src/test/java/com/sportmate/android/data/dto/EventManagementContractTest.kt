@@ -44,8 +44,9 @@ class EventManagementContractTest {
         val update = original.toDraft().copy(changeReason = "Weather warning").toUpdate(original)
         val dto = update.toDto()
         val encoded = json.parseToJsonElement(json.encodeToString(dto)).jsonObject
-        assertEquals(setOf("sportId", "municipalityId", "localityId", "title", "description", "mapsUrl", "capacity", "startsAt", "changeReason"), encoded.keys)
+        assertEquals(setOf("sportId", "municipalityId", "localityId", "title", "description", "mapsUrl", "capacity", "startsAt", "endsAt", "changeReason"), encoded.keys)
         assertEquals(original.startsAt.toString(), dto.startsAt)
+        assertEquals(original.endsAt.toString(), dto.endsAt)
         assertEquals("Weather warning", dto.changeReason)
         assertFalse("revision" in encoded)
         assertFalse("organizerUserId" in encoded)
@@ -56,6 +57,13 @@ class EventManagementContractTest {
         val event = ActivityTestFixtures.event()
         val encoded = json.parseToJsonElement(json.encodeToString(event.toDraft().toUpdate(event).toDto())).jsonObject
         assertFalse("changeReason" in encoded)
+    }
+
+    @Test
+    fun discoveryExposesServerStatusFilter() {
+        val method = EventApiService::class.java.methods.single { it.name == "getEvents" }
+        val queries = method.parameterAnnotations.flatMap { it.toList() }.filterIsInstance<retrofit2.http.Query>()
+        assertEquals(1, queries.count { it.value == "status" })
     }
 
     @Test

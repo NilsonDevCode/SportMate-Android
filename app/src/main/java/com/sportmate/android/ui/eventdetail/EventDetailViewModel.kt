@@ -96,10 +96,17 @@ class EventDetailViewModel @Inject constructor(
     }
 
     fun onRetry() {
-        val current = request.value ?: return
-        if (authenticatedCitizenId() != current.citizenId || isRetryBlocked()) return
-        if (results.value.resolve(current).isWorking) return
+        tryRefresh()
+    }
+
+    internal fun onParticipantsChanged(): Boolean = tryRefresh()
+
+    private fun tryRefresh(): Boolean {
+        val current = request.value ?: return false
+        if (authenticatedCitizenId() != current.citizenId || isRetryBlocked()) return false
+        if (results.value.resolve(current).isWorking) return false
         request.value = EventDetailRequest(current.eventId, current.citizenId)
+        return true
     }
 
     fun onRegister() = submit(EventDetailAction.REGISTER)

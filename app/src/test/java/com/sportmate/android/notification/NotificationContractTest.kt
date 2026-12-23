@@ -26,7 +26,7 @@ class NotificationContractTest {
         {"content":[{"id":"${NotificationFixtures.FIRST}","eventId":"${NotificationFixtures.EVENT}",
         "type":"EVENT_CHANGED","title":"Training","reason":"Weather",
         "previousStartsAt":"${NotificationFixtures.PREVIOUS}","startsAt":"${NotificationFixtures.START}",
-        "eventRevision":2,"createdAt":"${NotificationFixtures.CREATED}","readAt":null}],
+        "eventRevision":2,"createdAt":"${NotificationFixtures.CREATED}","readAt":null,"navigable":true}],
         "page":0,"totalElements":51,"unreadCount":12}
     """.trimIndent()
 
@@ -63,10 +63,11 @@ class NotificationContractTest {
     }
 
     @Test
-    fun cancelledTypeIsMappedWithoutInventingAThirdType() {
-        val item = json.decodeFromString<NotificationPageDto>(fixture.replace("EVENT_CHANGED", "EVENT_CANCELLED"))
+    fun expelledNotificationPreservesNavigationPermission() {
+        val item = json.decodeFromString<NotificationPageDto>(fixture.replace("EVENT_CHANGED", "PARTICIPANT_EXPELLED").replace("\"navigable\":true", "\"navigable\":false"))
             .toBo().content.single()
-        assertEquals(NotificationType.EVENT_CANCELLED, item.type)
+        assertEquals(NotificationType.PARTICIPANT_EXPELLED, item.type)
+        assertFalse(item.navigable)
     }
 
     @Test(expected = SerializationException::class)

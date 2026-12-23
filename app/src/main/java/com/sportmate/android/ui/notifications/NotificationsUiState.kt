@@ -2,6 +2,7 @@ package com.sportmate.android.ui.notifications
 
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.NotificationBo
+import com.sportmate.android.domain.model.NotificationFilter
 import com.sportmate.android.domain.usecase.NOTIFICATION_FIRST_PAGE
 import com.sportmate.android.ui.notifications.state.NotificationAction
 import com.sportmate.android.ui.notifications.state.NotificationLoadState
@@ -10,6 +11,7 @@ private const val NO_UNREAD = 0L
 
 data class NotificationsUiState(
     val ownerId: String? = null,
+    val filter: NotificationFilter = NotificationFilter.ALL,
     val notifications: List<NotificationBo> = emptyList(),
     val unreadCount: Long? = null,
     val nextPage: Int = NOTIFICATION_FIRST_PAGE,

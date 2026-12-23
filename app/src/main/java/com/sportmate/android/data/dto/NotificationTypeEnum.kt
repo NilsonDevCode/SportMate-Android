@@ -6,4 +6,5 @@ import kotlinx.serialization.Serializable
 enum class NotificationTypeEnum {
     EVENT_CHANGED,
     EVENT_CANCELLED,
+    PARTICIPANT_EXPELLED,
 }

@@ -27,8 +27,13 @@ internal fun NotificationCard(
     canMarkRead: Boolean,
     onMarkRead: () -> Unit,
     onOpenEvent: () -> Unit,
+    onDelete: () -> Unit = {},
 ) {
-    val changed = notification.type == NotificationType.EVENT_CHANGED
+    val titleRes = when (notification.type) {
+        NotificationType.EVENT_CHANGED -> R.string.notifications_event_changed
+        NotificationType.EVENT_CANCELLED -> R.string.notifications_event_cancelled
+        NotificationType.PARTICIPANT_EXPELLED -> R.string.notifications_expelled
+    }
     val container = if (notification.isUnread) MaterialTheme.colorScheme.primaryContainer
         else MaterialTheme.colorScheme.surfaceContainerLow
     val content = if (notification.isUnread) MaterialTheme.colorScheme.onPrimaryContainer
@@ -42,13 +47,18 @@ internal fun NotificationCard(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xs)),
         ) {
             Text(
-                stringResource(if (changed) R.string.notifications_event_changed else R.string.notifications_event_cancelled),
+                stringResource(titleRes),
                 style = MaterialTheme.typography.labelLarge,
             )
             Text(notification.title, style = MaterialTheme.typography.titleLarge)
             Text(stringResource(if (notification.isUnread) R.string.notifications_unread else R.string.notifications_read))
             NotificationDetails(notification)
-            TextButton(onClick = onOpenEvent) { Text(stringResource(R.string.notifications_open_event)) }
+            if (notification.navigable) {
+                TextButton(onClick = onOpenEvent, enabled = canMarkRead) { Text(stringResource(R.string.notifications_open_event)) }
+            } else {
+                Text(stringResource(R.string.notifications_event_unavailable))
+            }
+            TextButton(onClick = onDelete, enabled = canMarkRead) { Text(stringResource(R.string.notifications_delete)) }
             if (notification.isUnread) {
                 OutlinedButton(onClick = onMarkRead, enabled = canMarkRead) {
                     Text(stringResource(R.string.notifications_mark_read))

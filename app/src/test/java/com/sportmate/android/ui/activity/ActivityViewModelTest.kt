@@ -35,7 +35,7 @@ class ActivityViewModelTest {
     fun activeAndHistoricalEventsAreClassifiedFromServerData() = runTest {
         withModel { model, backend ->
             val own = ActivityTestFixtures.event()
-            val past = ActivityTestFixtures.event(2L).copy(startsAt = ActivityTestFixtures.past)
+            val past = ActivityTestFixtures.event(2L).copy(startsAt = ActivityTestFixtures.past, status = com.sportmate.android.domain.model.EventStatus.COMPLETED)
             val cancelled = ActivityTestFixtures.event(3L).copy(status = EventStatus.CANCELLED)
             val other = ActivityTestFixtures.event(4L, ActivityTestFixtures.OTHER_ID)
             backend.ownEvents = listOf(own, past, cancelled)

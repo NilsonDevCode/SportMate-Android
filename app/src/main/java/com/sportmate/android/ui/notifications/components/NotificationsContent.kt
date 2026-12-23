@@ -37,7 +37,8 @@ internal fun NotificationsContent(
                 notification = notification,
                 canMarkRead = state.canMutate,
                 onMarkRead = { onAction(NotificationAction.MarkRead(notification.id)) },
-                onOpenEvent = { onEvent(notification.eventId) },
+                onOpenEvent = { if (notification.navigable) onEvent(notification.eventId) },
+                onDelete = { onAction(NotificationAction.Delete(notification.id)) },
             )
         }
         if (state.hasMore) {

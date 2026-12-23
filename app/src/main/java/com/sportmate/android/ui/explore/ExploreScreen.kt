@@ -29,6 +29,7 @@ fun ExploreScreen(
         onRetry = viewModel::onRetry,
         onLoadMore = viewModel::onLoadMore,
         onEvent = onEvent,
+        onStatus = viewModel::onStatusChanged,
         modifier = modifier,
     )
 }
@@ -36,5 +37,5 @@ fun ExploreScreen(
 @Preview(showBackground = true)
 @Composable
 private fun ExploreScreenPreview() {
-    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}, {}) }
+    SportMateTheme { ExploreContent(ExploreUiState(), {}, {}, {}, {}, {}, {}, {}, {}, {}) }
 }

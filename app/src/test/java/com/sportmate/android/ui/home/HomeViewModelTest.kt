@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.sportmate.android.domain.model.CitizenBo
 import com.sportmate.android.domain.model.EventFilterBo
 import com.sportmate.android.domain.model.EventPageBo
+import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.SportBo
 import com.sportmate.android.domain.repository.EventRepository
@@ -37,7 +38,7 @@ class HomeViewModelTest {
         withModel { model, repository ->
             model.onCitizenChanged(citizen(2L))
             runCurrent()
-            assertEquals(EventFilterBo(municipalityId = 2L, localityId = 3L), repository.calls.single().first)
+            assertEquals(EventFilterBo(municipalityId = 2L, localityId = 3L, status = EventStatus.PUBLISHED), repository.calls.single().first)
             model.onLoadMore()
             runCurrent()
             assertEquals(listOf(0, 1), repository.calls.map { it.second })

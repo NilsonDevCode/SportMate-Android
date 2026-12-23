@@ -42,6 +42,7 @@ internal fun SportMateDateTimeField(
     modifier: Modifier = Modifier,
     zoneId: String = MAINLAND_EVENT_ZONE,
     enabled: Boolean = true,
+    isEnd: Boolean = false,
 ) {
     val zone = remember(zoneId) { TimeZone.getTimeZone(zoneId) }
     var showDate by rememberSaveable(zoneId) { mutableStateOf(false) }
@@ -51,12 +52,12 @@ internal fun SportMateDateTimeField(
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).apply { timeZone = zone }.format(Date(it.toEpochMilliseconds()))
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xs))) {
-        Text(stringResource(R.string.create_start_zone, zone.id))
+        Text(stringResource(if (isEnd) R.string.create_end_zone else R.string.create_start_zone, zone.id))
         if (value != null) Text(stringResource(R.string.create_zone_change_hint))
         OutlinedButton(onClick = { showDate = true; invalidTime = false }, modifier = Modifier.fillMaxWidth(), enabled = enabled) {
-            Text(display ?: stringResource(R.string.create_choose_start))
+            Text(display ?: stringResource(if (isEnd) R.string.create_choose_end else R.string.create_choose_start))
         }
-        if (value != null) TextButton(onClick = { onValueChange(null) }) { Text(stringResource(R.string.date_clear)) }
+        if (value != null) TextButton(onClick = { onValueChange(null) }, enabled = enabled) { Text(stringResource(R.string.date_clear)) }
         if (invalidTime) Text(stringResource(R.string.create_invalid_local_time))
     }
     if (showDate && enabled) {

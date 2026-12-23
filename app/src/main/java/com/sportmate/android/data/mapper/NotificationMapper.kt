@@ -15,5 +15,6 @@ internal fun NotificationDto.toBo(): NotificationBo = NotificationBo(
     startsAt = Instant.parse(startsAt),
     eventRevision = eventRevision,
     createdAt = Instant.parse(createdAt),
+    navigable = navigable,
     readAt = readAt?.let { Instant.parse(it) },
 )

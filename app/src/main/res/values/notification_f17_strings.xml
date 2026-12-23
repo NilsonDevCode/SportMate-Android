@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_filter_all">Todas</string>
+    <string name="notifications_expelled">Expulsión de un evento</string>
+    <string name="notifications_event_unavailable">Evento no disponible</string>
+    <string name="notifications_delete">Eliminar notificación</string>
+    <string name="notifications_delete_read">Eliminar todas las leídas</string>
+</resources>

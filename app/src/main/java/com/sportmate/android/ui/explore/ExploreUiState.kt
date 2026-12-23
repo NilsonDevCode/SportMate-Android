@@ -1,6 +1,7 @@
 package com.sportmate.android.ui.explore
 
 import com.sportmate.android.domain.model.EventPageBo
+import com.sportmate.android.domain.model.EventStatus
 import com.sportmate.android.domain.model.LocationSearchBo
 import com.sportmate.android.domain.model.NetworkFailure
 import com.sportmate.android.domain.model.SportBo
@@ -19,4 +20,5 @@ data class ExploreUiState(
     val locations: LocationSearchBo? = null,
     val isSearchingLocations: Boolean = false,
     val locationError: NetworkFailure.Kind? = null,
+    val status: EventStatus = EventStatus.PUBLISHED,
 )

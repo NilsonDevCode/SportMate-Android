@@ -21,6 +21,7 @@ internal fun EventDto.toBo(): EventBo = EventBo(
     occupiedPlaces = occupiedPlaces,
     availablePlaces = availablePlaces,
     startsAt = Instant.parse(startsAt),
+    endsAt = Instant.parse(endsAt),
     status = EventStatus.valueOf(status.name),
     revision = revision,
     organizerUserId = organizerUserId,
